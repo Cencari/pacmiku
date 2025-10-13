@@ -13,10 +13,11 @@ int main(void){
     FILE *map;
     char map_name[100];
 
-
+    //Load of arquive map
     DrawText("Selecione o arquivo", 400, 400, 18, WHITE);
-    fgets(map_name, 100, map); 
+    fgets(map_name, 100, map);
     map = fopen(map_name, "r");
+    
     InitWindow(LARGURA, ALTURA, "Pacmiku");
     SetTargetFPS(60);
 
