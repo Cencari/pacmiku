@@ -6,27 +6,37 @@
 
 typedef struct ghost{
     Vector2 position;
-    Image im;
+    Vector2 initial_position;
+    int velocity;
     Texture2D tex;
 } ghost;
 
+typedef struct pacman{
+    Vector2 position;
+    Vector2 initial_position;
+    int velocity;
+    Texture2D tex;
+}pacman;
+
+void user_input(ghost*);
+
 int main(void){
     ghost r_ghost;
+    ghost *p = &r_ghost;
 
-    //Load of arquive map
     
-    
+    //abre a janela do jogo
     InitWindow(LARGURA, ALTURA, "pacmiku");
+
     r_ghost.position = (Vector2) {400, 400};
-    r_ghost.im = LoadImage("images/red64.png");
-    UnloadImage(r_ghost.im);
-    r_ghost.tex = LoadTextureFromImage(r_ghost.im);
+    r_ghost.tex = LoadTexture("imagens/red.png");
 
     SetTargetFPS(60);
 
     while (!WindowShouldClose())
     {  
         // 1, Event Handling
+        user_input(p);
         // 2. Update Positions
         // 3. Drawing
 
@@ -38,18 +48,18 @@ int main(void){
     return 0;
 }
 
-void user_input(void){
+void user_input(ghost* p){
     if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)){
-            
+            p->position.x += 10;
         }
     if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)){
-            
+            p->position.x -= 10;
         }
     if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)){
-            
+            p->position.y -= 10;
         }
     if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)){
-            
+            p->position.y += 10;
         }
 }
 void open_file(void){
