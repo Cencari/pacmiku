@@ -1,24 +1,27 @@
 #include <string.h>
 #include <stdio.h>
 #include <raylib.h>
-#define LARGURA 800
-#define ALTURA 800
+#define LARGURA 1600
+#define ALTURA 840
 
-struct ghost
-{
-    
-};
+typedef struct ghost{
+    Vector2 position;
+    Image im;
+    Texture2D tex;
+} ghost;
 
 int main(void){
-    FILE *map;
-    char map_name[100];
+    ghost r_ghost;
 
     //Load of arquive map
-    DrawText("Selecione o arquivo", 400, 400, 18, WHITE);
-    fgets(map_name, 100, map);
-    map = fopen(map_name, "r");
     
-    InitWindow(LARGURA, ALTURA, "Pacmiku");
+    
+    InitWindow(LARGURA, ALTURA, "pacmiku");
+    r_ghost.position = (Vector2) {400, 400};
+    r_ghost.im = LoadImage("images/red64.png");
+    UnloadImage(r_ghost.im);
+    r_ghost.tex = LoadTextureFromImage(r_ghost.im);
+
     SetTargetFPS(60);
 
     while (!WindowShouldClose())
@@ -28,25 +31,36 @@ int main(void){
         // 3. Drawing
 
         BeginDrawing();
-        ClearBackground(WHITE);
-        DrawCircleSector();
+            ClearBackground(BLACK);
+            DrawTexture(r_ghost.tex, r_ghost.position.x, r_ghost.position.y, WHITE);
         EndDrawing();
     }
-    
+    return 0;
 }
 
 void user_input(void){
-    if(IsKeyDown(KEY_RIGHT)){
+    if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)){
             
         }
-        if(IsKeyDown(KEY_LEFT)){
+    if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)){
             
         }
-        if(IsKeyDown(KEY_UP)){
+    if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)){
             
         }
-        if (IsKeyDown(KEY_DOWN))
-        {
+    if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)){
             
         }
+}
+void open_file(void){
+    FILE *map;
+    char map_name[100];
+    fgets(map_name, 100, stdin);
+    map = fopen(map_name, "r");
+    fclose(map);
+}
+void menu(void){
+    BeginDrawing();
+    DrawText("Iniciar novo jogo", 420, 100, 18, WHITE);
+    EndDrawing();
 }
