@@ -7,8 +7,8 @@
 typedef struct ghost{
     Vector2 position;
     Vector2 initial_position;
-    int velocity;
-    Texture2D tex;
+    int vel;                    //velocidade
+    Texture2D tex;              //textura
 } ghost;
 
 typedef struct pacman{
@@ -42,6 +42,7 @@ int main(void){
 
         BeginDrawing();
             ClearBackground(BLACK);
+            hud();
             DrawTexture(r_ghost.tex, r_ghost.position.x, r_ghost.position.y, WHITE);
         EndDrawing();
     }
@@ -67,10 +68,18 @@ void open_file(void){
     char map_name[100];
     fgets(map_name, 100, stdin);
     map = fopen(map_name, "r");
+
     fclose(map);
 }
 void menu(void){
     BeginDrawing();
     DrawText("Iniciar novo jogo", 420, 100, 18, WHITE);
     EndDrawing();
+}
+void hud(void){
+    Texture2D cebolinha1, cebolinha2, cebolinha3;
+    cebolinha1 = cebolinha2 = cebolinha3 = LoadTexture("imagens/cebolinha.png");
+    DrawTexture(cebolinha1, 20, 800, WHITE);
+    DrawTexture(cebolinha2, 100, 800, WHITE);
+    DrawTexture(cebolinha3, 160, 800, WHITE);
 }
