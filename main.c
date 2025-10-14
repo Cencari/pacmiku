@@ -13,9 +13,9 @@ typedef struct ghost{
 
 typedef struct pacman{
     Vector2 position;
-    Vector2 initial_position;
-    int velocity;
-    Texture2D tex;
+    Vector2 initial_position;   
+    int vel;                    //velocidade
+    Texture2D tex;              //textura
 }pacman;
 
 void user_input(ghost*);
