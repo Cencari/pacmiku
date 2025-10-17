@@ -5,30 +5,33 @@
 #define ALTURA 840
 
 typedef struct ghost{
-    Vector2 position;
-    Vector2 initial_position;
+    Vector2 posicao;
+    Vector2 posicao_inicial;
     int vel;                    //velocidade
     Texture2D tex;              //textura
 } ghost;
 
 typedef struct pacman{
-    Vector2 position;
-    Vector2 initial_position;   
+    Vector2 posicao;
+    Vector2 posicao_inicial;   
     int vel;                    //velocidade
     Texture2D tex;              //textura
 }pacman;
 
 void user_input(ghost*);
+void hud(void);
 
 int main(void){
     ghost r_ghost;
     ghost *p = &r_ghost;
-
+    int key;
+    //int pontuacao;
+    //int bloco[20][40];
     
     //abre a janela do jogo
     InitWindow(LARGURA, ALTURA, "pacmiku");
 
-    r_ghost.position = (Vector2) {400, 400};
+    r_ghost.posicao = (Vector2) {400, 400};
     r_ghost.tex = LoadTexture("imagens/red.png");
 
     SetTargetFPS(60);
@@ -37,31 +40,23 @@ int main(void){
     {  
         // 1, Event Handling
         user_input(p);
-        // 2. Update Positions
+        // 2. Update posicaos
         // 3. Drawing
 
         BeginDrawing();
             ClearBackground(BLACK);
             hud();
-            DrawTexture(r_ghost.tex, r_ghost.position.x, r_ghost.position.y, WHITE);
+            DrawTexture(r_ghost.tex, r_ghost.posicao.x, r_ghost.posicao.y, WHITE);
         EndDrawing();
     }
     return 0;
 }
 
 void user_input(ghost* p){
-    if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)){
-            p->position.x += 10;
-        }
-    if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)){
-            p->position.x -= 10;
-        }
-    if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)){
-            p->position.y -= 10;
-        }
-    if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)){
-            p->position.y += 10;
-        }
+    if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))  p->posicao.x += 40;
+    if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))   p->posicao.x -= 40;
+    if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W))     p->posicao.y -= 40;
+    if(IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))   p->posicao.y += 40;
 }
 void open_file(void){
     FILE *map;
@@ -79,7 +74,7 @@ void menu(void){
 void hud(void){
     Texture2D cebolinha1, cebolinha2, cebolinha3;
     cebolinha1 = cebolinha2 = cebolinha3 = LoadTexture("imagens/cebolinha.png");
-    DrawTexture(cebolinha1, 20, 800, WHITE);
+    DrawTexture(cebolinha1, 40, 790, WHITE);
     DrawTexture(cebolinha2, 100, 800, WHITE);
     DrawTexture(cebolinha3, 160, 800, WHITE);
 }
