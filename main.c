@@ -6,20 +6,20 @@
 //funções locais
 
 //definições
-#define LARGURA 1600
-#define ALTURA 840
+#define WIDTH 1600
+#define HEIGHT 840
 
 
 typedef struct ghost{
-    Vector2 posicao;
-    Vector2 posicao_inicial;
+    Vector2 position;
+    Vector2 position_initial;
     int vel;                    //velocidade
     Texture2D tex;              //textura
 }ghost;
 
 typedef struct pacman{
-    Vector2 posicao;
-    Vector2 posicao_inicial;   
+    Vector2 position;
+    Vector2 position_initial;   
     int vel;                    //velocidade
     Texture2D tex;              //textura
 }pacman;
@@ -50,21 +50,20 @@ int main(void){
     {  
         // 1, Event Handling
         user_input(&pacman);
-        // 2. Update posicaos
+        // 2. Update positions
         // 3. Drawing
 
         BeginDrawing();
             ClearBackground(BLACK);
-            hud();
-            DrawTexture(r_ghost.tex, r_ghost.posicao.x, r_ghost.posicao.y, WHITE);
+            DrawTexture(r_ghost.tex, r_ghost.position.x, r_ghost.position.y, WHITE);
         EndDrawing();
     }
     return 0;
 }
 
 void user_input(pacman* p){
-    if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))  p->posicao.x += 40;
-    if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))   p->posicao.x -= 40;
-    if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W))     p->posicao.y -= 40;
-    if(IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))   p->posicao.y += 40;
+    if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))  p->position.x += 40;
+    if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))   p->position.x -= 40;
+    if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W))     p->position.y -= 40;
+    if(IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))   p->position.y += 40;
 }
