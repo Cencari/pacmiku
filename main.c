@@ -38,10 +38,11 @@ int main(void){
     //abre a janela do jogo
     InitWindow(LARGURA, ALTURA, "pacmiku");
 
-    r_ghost.tex = LoadTexture("imagens/red.png");
-    b_ghost.tex = LoadTexture("imagens/blue.png");
-    y_ghost.tex = LoadTexture("imagens/yellow.png");
-    g_ghost.tex = LoadTexture("imagens/green.png");
+    pacman.tex = LoadTexture("sprites/pacman.png");
+    r_ghost.tex = LoadTexture("sprites/red.png");
+    b_ghost.tex = LoadTexture("sprites/blue.png");
+    y_ghost.tex = LoadTexture("sprites/yellow.png");
+    g_ghost.tex = LoadTexture("sprites/green.png");
 
     SetTargetFPS(60);
 
