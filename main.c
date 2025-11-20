@@ -2,9 +2,9 @@
 #include <string.h>
 #include <stdio.h>
 #include <raylib.h>
-
 //funções locais
-
+#include "play.h"
+#include "load_map.h"
 //definições
 #define WIDTH 1600
 #define HEIGHT 840
@@ -15,6 +15,7 @@ typedef struct ghost{
     Vector2 position_initial;
     int vel;                    //velocidade
     Texture2D tex;              //textura
+
 }ghost;
 
 typedef struct pacman{
@@ -22,6 +23,7 @@ typedef struct pacman{
     Vector2 position_initial;   
     int vel;                    //velocidade
     Texture2D tex;              //textura
+    Texture2D* animacao;        //vetor de texturas
 }pacman;
 
 void user_input(pacman*);
@@ -32,38 +34,32 @@ int main(void){
     ghost y_ghost;
     ghost b_ghost;
     ghost g_ghost;
-
+    int map[20][40];
     int key;
+    int score = 0;
     
     //abre a janela do jogo
-    InitWindow(LARGURA, ALTURA, "pacmiku");
-
-    pacman.tex = LoadTexture("sprites/pacman.png");
-    r_ghost.tex = LoadTexture("sprites/red.png");
-    b_ghost.tex = LoadTexture("sprites/blue.png");
-    y_ghost.tex = LoadTexture("sprites/yellow.png");
-    g_ghost.tex = LoadTexture("sprites/green.png");
+    InitWindow(WIDTH, HEIGHT, "pacmiku");
 
     SetTargetFPS(60);
 
-    while (!WindowShouldClose()) //somente para quando a janela fecha
+    while (!WindowShouldClose()) //todo o programa roda aqui
     {  
-        // 1, Event Handling
+        // 1. Event Handling
         user_input(&pacman);
         // 2. Update positions
         // 3. Drawing
-
+        game();
         BeginDrawing();
             ClearBackground(BLACK);
-            DrawTexture(r_ghost.tex, r_ghost.position.x, r_ghost.position.y, WHITE);
         EndDrawing();
+        
     }
-    return 0;
-}
 
-void user_input(pacman* p){
-    if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))  p->position.x += 40;
-    if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))   p->position.x -= 40;
-    if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W))     p->position.y -= 40;
-    if(IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))   p->position.y += 40;
+    //unload a textura da memoria
+
+    //fecha o jogo :)
+    CloseWindow();
+    
+    return 0;
 }
