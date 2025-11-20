@@ -5,6 +5,7 @@
 //funções locais
 #include "play.h"
 #include "load_map.h"
+
 //definições
 #define WIDTH 1600
 #define HEIGHT 840
@@ -13,23 +14,18 @@
 typedef struct ghost{
     Vector2 position;
     Vector2 position_initial;
-    int vel;                    //velocidade
     Texture2D tex;              //textura
-
 }ghost;
 
 typedef struct pacman{
     Vector2 position;
-    Vector2 position_initial;   
-    int vel;                    //velocidade
+    Vector2 position_initial;
     Texture2D tex;              //textura
-    Texture2D* animacao;        //vetor de texturas
 }pacman;
 
-void user_input(pacman*);
 
 int main(void){
-    pacman pacman;
+    pacman pacmiku;
     ghost r_ghost;
     ghost y_ghost;
     ghost b_ghost;
@@ -42,22 +38,25 @@ int main(void){
     InitWindow(WIDTH, HEIGHT, "pacmiku");
 
     SetTargetFPS(60);
+    loadsprites(pacmiku, r_ghost, y_ghost, b_ghost, g_ghost);
 
     while (!WindowShouldClose()) //todo o programa roda aqui
     {  
         // 1. Event Handling
-        user_input(&pacman);
+        user_input(&pacmiku, map, pacmiku.position.x, pacmiku.position.y);
+        eat_pellet(&pacmiku, map, &score);
         // 2. Update positions
         // 3. Drawing
         game();
         BeginDrawing();
+            draw_stationary(map);
             ClearBackground(BLACK);
         EndDrawing();
         
     }
 
     //unload a textura da memoria
-
+    unloadsprites(pacmiku, r_ghost, y_ghost, b_ghost, g_ghost);
     //fecha o jogo :)
     CloseWindow();
     

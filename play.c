@@ -37,27 +37,34 @@ void unloadsprites(pacman p, ghost r, ghost b, ghost y, ghost g){
     return 0;
 }
 
-void user_input(pacman* p){
-    if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))  p->position.x += 1;
-    if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))   p->position.x -= 1;
-    if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W))     p->position.y -= 1;
-    if(IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))   p->position.y += 1;
+void user_input(pacman* p, char** map, int x, int y){
+    if((IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) && map[x+1][y] != '#')  p->position.x += 1;
+    if((IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) && map[x-1][y] != '#')   p->position.x -= 1;
+    if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && map[x][y-1] != '#')     p->position.y -= 1;
+    if((IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) && map[x][y+1] != '#')   p->position.y += 1;
 }
 
-void eat_pellet(pacman* p, int **map, int* score){
+void eat_pellet(pacman* p, char** map, int* score){
     int x = p->position.x;
     int y = p->position.y;
-    if(map[x][y] == '.'){
-        map[x][y] = 0;
-        *score += 10;
-    }
-    if(map[x][y] == 'o'){
-        map[x][y] = 0;
-        *score += 50;
+    switch (map[x][y])
+    {
+    case '.':
+        score += 10;
+        break;
+    case '#':
+        break;
+    case 'o':
+        score += 50;
+        break;
+    case 'T':
+        break;
+    default:
+        break;
     }
 }
 
-void draw_stationary(int** map){
+void draw_stationary(char** map){
     Vector2 position;
     for(int j = 0; j < 20; j++){
         for(int i = 1; i < 40; i++){
@@ -79,3 +86,4 @@ void draw_stationary(int** map){
         }
     }
 }
+
