@@ -2,9 +2,9 @@
 #include <string.h>
 #include <stdio.h>
 #include <raylib.h>
-
 //funções locais
-
+#include "play.h"
+#include "load_map.h"
 //definições
 #define WIDTH 1600
 #define HEIGHT 840
@@ -15,6 +15,7 @@ typedef struct ghost{
     Vector2 position_initial;
     int vel;                    //velocidade
     Texture2D tex;              //textura
+
 }ghost;
 
 typedef struct pacman{
@@ -33,17 +34,12 @@ int main(void){
     ghost y_ghost;
     ghost b_ghost;
     ghost g_ghost;
-
+    int map[20][40];
     int key;
+    int score = 0;
     
     //abre a janela do jogo
     InitWindow(WIDTH, HEIGHT, "pacmiku");
-
-    pacman.tex = LoadTexture("sprites/pacman.png");
-    r_ghost.tex = LoadTexture("sprites/red.png");
-    b_ghost.tex = LoadTexture("sprites/blue.png");
-    y_ghost.tex = LoadTexture("sprites/yellow.png");
-    g_ghost.tex = LoadTexture("sprites/green.png");
 
     SetTargetFPS(60);
 
@@ -56,27 +52,14 @@ int main(void){
         game();
         BeginDrawing();
             ClearBackground(BLACK);
-            DrawTexture(r_ghost.tex, r_ghost.position.x, r_ghost.position.y, WHITE);
         EndDrawing();
         
     }
 
     //unload a textura da memoria
-    UnloadTexture(pacman.tex);
-    UnloadTexture(r_ghost.tex);
-    UnloadTexture(y_ghost.tex);
-    UnloadTexture(b_ghost.tex);
-    UnloadTexture(g_ghost.tex);
 
     //fecha o jogo :)
     CloseWindow();
     
     return 0;
-}
-
-void user_input(pacman* p){
-    if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))  p->position.x += 40;
-    if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))   p->position.x -= 40;
-    if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W))     p->position.y -= 40;
-    if(IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))   p->position.y += 40;
 }
