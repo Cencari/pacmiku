@@ -22,6 +22,7 @@ typedef struct pacman{
     Vector2 posicao_inicial;   
     int vel;                    //velocidade
     Texture2D tex;              //textura
+    Texture2D* animacao;        //vetor de texturas
 }pacman;
 
 void user_input(pacman*);
@@ -46,19 +47,32 @@ int main(void){
 
     SetTargetFPS(60);
 
-    while (!WindowShouldClose()) //somente para quando a janela fecha
+    while (!WindowShouldClose()) //todo o programa roda aqui
     {  
-        // 1, Event Handling
+        // 1. Event Handling
         user_input(&pacman);
         // 2. Update posicaos
         // 3. Drawing
-
+        game();
         BeginDrawing();
             ClearBackground(BLACK);
             hud();
-            DrawTexture(r_ghost.tex, r_ghost.posicao.x, r_ghost.posicao.y, WHITE);
+            DrawTextureV(pacman.tex, pacman.posicao, WHITE);
+            DrawTextureV(r_ghost.tex, r_ghost.posicao, WHITE);
         EndDrawing();
+        
     }
+
+    //unload a textura da memoria
+    UnloadTexture(pacman.tex);
+    UnloadTexture(r_ghost.tex);
+    UnloadTexture(y_ghost.tex);
+    UnloadTexture(b_ghost.tex);
+    UnloadTexture(g_ghost.tex);
+
+    //fecha o jogo :)
+    CloseWindow();
+    
     return 0;
 }
 
