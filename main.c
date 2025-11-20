@@ -6,20 +6,20 @@
 //funções locais
 
 //definições
-#define LARGURA 1600
-#define ALTURA 840
+#define WIDTH 1600
+#define HEIGHT 840
 
 
 typedef struct ghost{
-    Vector2 posicao;
-    Vector2 posicao_inicial;
+    Vector2 position;
+    Vector2 position_initial;
     int vel;                    //velocidade
     Texture2D tex;              //textura
 }ghost;
 
 typedef struct pacman{
-    Vector2 posicao;
-    Vector2 posicao_inicial;   
+    Vector2 position;
+    Vector2 position_initial;   
     int vel;                    //velocidade
     Texture2D tex;              //textura
     Texture2D* animacao;        //vetor de texturas
@@ -37,7 +37,7 @@ int main(void){
     int key;
     
     //abre a janela do jogo
-    InitWindow(LARGURA, ALTURA, "pacmiku");
+    InitWindow(WIDTH, HEIGHT, "pacmiku");
 
     pacman.tex = LoadTexture("sprites/pacman.png");
     r_ghost.tex = LoadTexture("sprites/red.png");
@@ -51,14 +51,12 @@ int main(void){
     {  
         // 1. Event Handling
         user_input(&pacman);
-        // 2. Update posicaos
+        // 2. Update positions
         // 3. Drawing
         game();
         BeginDrawing();
             ClearBackground(BLACK);
-            hud();
-            DrawTextureV(pacman.tex, pacman.posicao, WHITE);
-            DrawTextureV(r_ghost.tex, r_ghost.posicao, WHITE);
+            DrawTexture(r_ghost.tex, r_ghost.position.x, r_ghost.position.y, WHITE);
         EndDrawing();
         
     }
@@ -77,8 +75,8 @@ int main(void){
 }
 
 void user_input(pacman* p){
-    if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))  p->posicao.x += 40;
-    if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))   p->posicao.x -= 40;
-    if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W))     p->posicao.y -= 40;
-    if(IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))   p->posicao.y += 40;
+    if(IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))  p->position.x += 40;
+    if(IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))   p->position.x -= 40;
+    if(IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W))     p->position.y -= 40;
+    if(IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))   p->position.y += 40;
 }
