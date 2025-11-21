@@ -22,17 +22,32 @@ int main(void){
     char** map;
     int key;
     int score = 0;
-    
+    map = (char**) malloc(sizeof(char*) * 20);
+    for(int i = 0; i < 20; i++){
+        *(map+i) = (char*) malloc(sizeof(char) * 40);
+    }
+    for(int i = 0; i < 20; i++){
+        for(int j = 0; j < 40; j++){
+            if(i == 0 || i == 19 || j == 0 || j == 39){
+                *(*(map+i)+j) = '#';
+            }
+            else{
+                *(*(map+i)+j) = '.';
+            }
+        }
+    }
     //abre a janela do jogo
     InitWindow(WIDTH, HEIGHT, "pacmiku");
-    load_map("mapa1", map);
     SetTargetFPS(60);
     loadsprites(&pacmiku, &r_ghost, &y_ghost, &b_ghost, &g_ghost);
+    pacmiku.position.x = 800;
+    pacmiku.position.y = 400;
 
     while (!WindowShouldClose()) //todo o programa roda aqui
     {  
         // 1. Event Handling
-        user_input(&pacmiku, map, pacmiku.position.x, pacmiku.position.y);
+        user_input(&pacmiku, map, pacmiku.position.x, pacmiku.position.y, &key);
+        user_key(&key, &pacmiku);
         eat_pellet(&pacmiku, map, &score);
         // 2. Update positions
         // 3. Drawing
