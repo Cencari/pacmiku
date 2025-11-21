@@ -1,0 +1,296 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
+#include <string.h>
+#include <stddef.h>
+#include <stdbool.h>
+
+#include "error_codes.h"
+#include "load_map.h"
+#include "save_game.h"
+
+
+/* As assinaturas das funcos que o header fornece
+
+int load_save_game(char *restrict filename, SAVE **restrict save_data);
+int unload_save_game(SAVE **restrict save_data);
+
+*/
+
+static int test_save(const char *restrict filename); //Verifica se o arquivo de save existe, se não existir cria ele com a marcação de 0 valores
+static int open_file(char *filename, FILE** file);
+static int retrieve_save_size(FILE *restrict save_file, size_t *restrict size); //Pega a marcaçao da quantidade de valores no save
+static int save_memory_alloc(SAVE **restrict save_data);
+static int record_node_memory_alloc(RECORD_LIST *restrict list, size_t size);
+static int record_list_memory_alloc(RECORD_LIST **restrict list, size_t size);
+static int load_record_list(FILE *restrict save_file, RECORD_LIST list, size_t size);
+static int load_save(FILE *restrict save_file, SAVE **restrict save_data, size_t save_size);
+static int record_node_memory_dealloc(RECORD_LIST **restrict list);
+static int record_list_memory_dealloc(RECORD_LIST **restrict list);
+static int save_memory_dealloc(SAVE **restrict save_data);
+static int unload_save(SAVE **restrict save_data);
+
+int check_filename(char *restrict filename);
+
+
+
+int load_save_game(char *restrict filename, SAVE **restrict save_data)
+{
+    int error_check = 0;
+    FILE *save_file = NULL;
+
+    *save_data = NULL;
+
+    size_t save_size = 0;
+
+    error_check = check_filename(filename);
+    if(error_check != 0) {error_print(error_check); goto cleanup;}
+
+    error_check = test_save(filename);
+    if(error_check != 0) {error_print(error_check); goto cleanup;}
+
+    error_check = open_file(filename, &save_file);
+    if(error_check != 0) {error_print(error_check); goto cleanup;}
+
+    error_check = retrieve_save_size(save_file, &save_size);
+    if(error_check != 0) {error_print(error_check); goto cleanup;}
+
+    error_check = load_save(save_file, save_data, save_size);
+    if(error_check != 0) {error_print(error_check); goto cleanup;}
+
+
+
+    cleanup:
+    if(save_file != NULL) {fclose(save_file); save_file = NULL;}
+    if(error_check != 0) {unload_save(save_data);}
+    return error_check;
+}
+
+static int test_save(const char *restrict filename)
+{
+    if(filename == NULL) {return EINVAL;}
+
+    size_t sucessful_read = false;
+    size_t read_value = 0;
+    FILE * save_stream = fopen(filename, "rb");
+    if(save_stream != NULL)
+    {
+        sucessful_read = fread(&read_value, sizeof(size_t), 1, save_stream);
+        if(!sucessful_read) {fclose(save_stream); return EFILEFORM;}
+        fclose(save_stream);
+        return 0;
+    }
+
+    save_stream = fopen(filename, "wb");
+    if(save_stream == NULL) {return EIO;}
+
+    fwrite(&read_value, sizeof(size_t), 1, save_stream);
+    fflush(save_stream);
+
+    fclose(save_stream);
+    return 0;
+}
+
+static int open_file(char *filename, FILE** file)
+{
+    if(filename == NULL) {return EINVAL;}
+    if(file == NULL) {return EINVAL;}
+
+    *file = fopen(filename, "rb");
+    if(*file == NULL) {return ENOENT;}
+    return 0;
+}
+
+static int retrieve_save_size(FILE *restrict save_file, size_t *restrict size)
+{
+    if(save_file == NULL){return EINVAL;}
+    if(size == NULL) {return EINVAL;}
+
+    size_t cont = 0;
+    cont = fread(size, sizeof(size_t), 1, save_file);
+
+    if(cont != 1){return EIO;}
+    return 0;
+}
+
+static int save_memory_alloc(SAVE **restrict save_data)
+{
+    if(save_data == NULL) {return EINVAL;}
+
+    *save_data = malloc(sizeof(SAVE));
+    if(*save_data == NULL) {return ENOMEM;}
+
+    return 0;
+}
+
+static int record_node_memory_alloc(RECORD_LIST *restrict list, size_t size)
+{
+    if(list == NULL) {return EINVAL;}
+    if(size == 0) {return EINVAL;}
+
+    RECORD_NODE *record_node = NULL;
+    record_node = (RECORD_NODE*) malloc(sizeof(RECORD_NODE));
+    if(record_node == NULL) {return ENOMEM;}
+
+    record_node->prev = NULL;
+    record_node->next = NULL;
+    record_node->record = NULL;
+
+    list->head = record_node;
+
+    record_node->record = malloc(sizeof(RECORD));
+    if(record_node->record == NULL) {return ENOMEM;}
+
+
+    for(size_t i = 1; i < size; i++)
+    {
+        record_node->next = (RECORD_NODE*) malloc(sizeof(RECORD_NODE));
+        if(record_node->next == NULL) {return ENOMEM;}
+
+        record_node->next->prev = record_node;
+        record_node = record_node->next;
+        record_node->next = NULL;
+
+        record_node->record = (RECORD*) malloc(sizeof(RECORD));
+        if(record_node->record == NULL) {return ENOMEM;}
+    }
+
+    record_node->next = NULL;
+    list->tail = record_node;
+
+    return 0;
+}
+
+static int record_list_memory_alloc(RECORD_LIST **restrict list, size_t size)
+{
+    int error_check = 0;
+
+    if(list == NULL) {return EINVAL;}
+
+    *list = malloc(sizeof(RECORD_LIST));
+    if(*list == NULL) {return ENOMEM;}
+
+    (*list)->head = NULL;
+    (*list)->tail = NULL;
+
+    if(size == 0) {return 0;}
+
+    error_check = record_node_memory_alloc(*list, size);
+    if(error_check != 0) {return error_check;}
+
+    return 0;
+}
+
+static int load_record_list(FILE *restrict save_file, RECORD_LIST list, size_t size)
+{
+    if(save_file == NULL) {return EINVAL;}
+    if(size == 0) {return EINVAL;}
+    if(list.head == NULL) {return EINVAL;}
+
+    RECORD_NODE* head = list.head;
+    size_t cont = 0;
+
+    for(size_t i = 0; i < size; i++)
+    {
+        cont = 0;
+        cont = fread(head->record, sizeof(RECORD), 1, save_file);
+        if(cont != 1) {return EIO;}
+
+        head = head->next;
+    }
+
+    if(head != list.tail->next){return EINVAL;}
+    return 0;
+}
+
+static int load_save(FILE *restrict save_file, SAVE **restrict save_data, size_t save_size)
+{
+    int error_check = 0;
+    if(save_file == NULL){return EINVAL;}
+    if(save_data == NULL) {return EINVAL;}
+
+    error_check = save_memory_alloc(save_data);
+    if(error_check != 0) {return error_check;}
+
+    (*save_data)->records_count = save_size;
+    error_check = record_list_memory_alloc(&(*save_data)->list, save_size);
+    if(error_check != 0) {return error_check;}
+
+    if(save_size == 0) {return 0;}
+
+    error_check = load_record_list(save_file, *(*save_data)->list, save_size);
+    if(error_check != 0) {return error_check;}
+
+    return 0;
+}
+
+static int record_node_memory_dealloc(RECORD_LIST **restrict list)
+{
+    if(list == NULL) {return EINVAL;}
+    if(*list == NULL) {return 0;}
+
+    RECORD_NODE *head = (*list)->head;
+    (*list)->head = NULL;
+    
+    RECORD_NODE *temp = NULL;
+
+    while (head != NULL)
+    {
+        temp = head->next;
+        if(head->record != NULL) {free(head->record);}
+        free(head);
+        head = temp;
+    }
+    
+    (*list)->tail = NULL;
+
+    return 0;
+}
+
+static int record_list_memory_dealloc(RECORD_LIST **restrict list)
+{
+    if(list == NULL) {return EINVAL;}
+    if(*list == NULL) {return 0;}
+
+    record_node_memory_dealloc(list);
+    free(*list);
+    *list = NULL;
+
+    return 0;
+}
+
+static int save_memory_dealloc(SAVE **restrict save_data)
+{
+    if(save_data == NULL) {return EINVAL;}
+
+    record_list_memory_dealloc(&(*save_data)->list);
+
+    free(*save_data);
+    *save_data = NULL;
+
+    return 0;
+}
+
+
+static int unload_save(SAVE **restrict save_data)
+{
+    if(save_data == NULL) {return EINVAL;}
+    if(*save_data == NULL) {return 0;}
+    
+    int error_check = 0;
+
+    error_check = save_memory_dealloc(save_data);
+    if(error_check != 0) {return error_check;}
+
+    return 0;
+}
+
+int unload_save_game(SAVE **restrict save_data)
+{
+    int error_check = 0;
+
+    error_check = unload_save(save_data);
+    if(error_check != 0) {return error_check;}
+
+    return 0;
+}
