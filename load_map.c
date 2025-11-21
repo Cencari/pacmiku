@@ -18,11 +18,12 @@
 int load_map(char *restrict filename, char **restrict buffer);
 int unload_map(char **restrict buffer);
 int read_filename(char *restrict filename);
+int check_filename(char *restrict filename);
 */
 
 // Assinatura das funções internas
 
-static int check_filename(char *restrict filename); //Retorna 0 caso sucesso ou o codigo do erro.
+
 static int open_file(char *filename, FILE** file); //Retorna 0 caso sucesso ou o codigo do erro. O endereço para receber o ponteiro para a stream deve vir em file
 static int map_buffer_alloc(size_t rows, char ** restrict buffer, size_t columns); //Aloca memoria do buffer para o mapa
 static int read_file_to_buffer(FILE *file, size_t rows, char *restrict buffer, size_t columns); // Le o mapa do arquivo para o buffer
@@ -132,7 +133,7 @@ static int read_file_to_buffer(FILE *file, size_t const rows, char *restrict buf
     return 0;
 }
 
-static int check_filename(char *restrict filename)
+int check_filename(char *restrict filename)
 {
     if(filename == NULL) {return EINVAL;}
     if(strlen(filename) > FILENAME_MAX) {return ENAMETOOLONG;}

@@ -12,5 +12,6 @@
 int read_filename(char *restrict filename);
 int load_map(char *restrict filename, char **restrict buffer);
 int unload_map(char **restrict buffer);
+int check_filename(char *restrict filename); //Retorna 0 caso sucesso ou o codigo do erro.
 
 #endif

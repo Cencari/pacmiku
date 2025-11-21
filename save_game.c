@@ -30,8 +30,6 @@ static int record_list_memory_dealloc(RECORD_LIST **restrict list);
 static int save_memory_dealloc(SAVE **restrict save_data);
 static int unload_save(SAVE **restrict save_data);
 
-int check_filename(char *restrict filename);
-
 
 
 int load_save_game(char *restrict filename, SAVE **restrict save_data)
