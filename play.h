@@ -6,6 +6,6 @@
 
 void loadsprites(pacman* p, ghost* r, ghost* b, ghost* y, ghost* g);
 void unloadsprites(pacman* p, ghost* r, ghost* b, ghost* y, ghost* g);
-void draw_stationary(char map[20][40]);
+void draw_stationary(char** map);
 
 #endif

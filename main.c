@@ -19,13 +19,13 @@ int main(void){
     ghost y_ghost;
     ghost b_ghost;
     ghost g_ghost;
-    char map[20][40];
+    char** map;
     int key;
     int score = 0;
     
     //abre a janela do jogo
     InitWindow(WIDTH, HEIGHT, "pacmiku");
-
+    load_map("mapa1", map);
     SetTargetFPS(60);
     loadsprites(&pacmiku, &r_ghost, &y_ghost, &b_ghost, &g_ghost);
 

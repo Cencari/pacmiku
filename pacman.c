@@ -1,7 +1,7 @@
 #include "pacman.h"
 #include <raylib.h>
 
-void eat_pellet(pacman* p, char map[20][40], int* score){
+void eat_pellet(pacman* p, char** map, int* score){
     int x = p->position.x;
     int y = p->position.y;
     switch (map[x][y])
@@ -17,7 +17,7 @@ void eat_pellet(pacman* p, char map[20][40], int* score){
     }
 }
 
-void user_input(pacman* p, char map[20][40], int x, int y){
+void user_input(pacman* p, char** map, int x, int y){
     if((IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) && map[x+1][y] != '#')  p->position.x += 1;
     if((IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) && map[x-1][y] != '#')   p->position.x -= 1;
     if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && map[x][y-1] != '#')     p->position.y -= 1;

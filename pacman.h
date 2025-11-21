@@ -7,8 +7,8 @@ typedef struct pacman{
     Texture2D tex;
 }pacman;
 
-void user_input(pacman* p, char map[20][40], int x, int y);
-void eat_pellet(pacman* p, char map[20][40], int* score);
+void user_input(pacman* p, char** map, int x, int y);
+void eat_pellet(pacman* p, char** map, int* score);
 void drawpacman(pacman *p);
 
 #endif

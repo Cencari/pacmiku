@@ -20,7 +20,7 @@ void unloadsprites(pacman* p, ghost* r, ghost* b, ghost* y, ghost* g){
 }
 
 
-void draw_stationary(char map[20][40]){
+void draw_stationary(char** map){
     Vector2 position;
     for(int j = 0; j < 20; j++){
         for(int i = 1; i < 40; i++){
@@ -29,12 +29,12 @@ void draw_stationary(char map[20][40]){
             case '.':
                 break;
             case '#':
-                DrawRectangle(i, j, 20*(i + 1), 20*(j + 1), BLUE);
+                DrawRectangle(j, i, 20*(j + 1), 20*(i + 1), BLUE);
                 break;
             case 'o':
                 break;
             case 'T':
-                DrawRectangle(i, j, 20*(i + 1), 20*(j + 1), PINK);
+                DrawRectangle(j, i, 20*(j + 1), 20*(i + 1), PINK);
                 break;
             default:
                 break;
