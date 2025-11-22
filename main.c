@@ -15,20 +15,26 @@
 
 int main(void){
     pacman pacmiku;
+    ghost ghosts[4];
     ghost r_ghost;
     ghost y_ghost;
     ghost b_ghost;
     ghost g_ghost;
-    char** map;
-    int key;
-    int score = 0;
+    map_objects obj;
+    int pellets;
+
+    char** map;                 //matriz de ponteiros do mapa
+    int key = 0;                //buffer que guarda a tecla do usuario
+    bool hit_wall = true;       //booleano que sinaliza se o pacman bateu em uma parede
+    int score = 0;              //pontuação do jogador
+
     map = (char**) malloc(sizeof(char*) * 20);
     for(int i = 0; i < 20; i++){
         *(map+i) = (char*) malloc(sizeof(char) * 40);
     }
     for(int i = 0; i < 20; i++){
         for(int j = 0; j < 40; j++){
-            if(i == 0 || i == 19 || j == 0 || j == 39){
+            if((i == 0 || i == 19 || j == 0 || j == 39)){
                 *(*(map+i)+j) = '#';
             }
             else{
@@ -36,24 +42,28 @@ int main(void){
             }
         }
     }
+    *(*(map+1)+1) = 'P';
+    *(*(map+1)) = 'T';
+    *(*(map+1)+39) = 'T';
     //abre a janela do jogo
     InitWindow(WIDTH, HEIGHT, "pacmiku");
     SetTargetFPS(60);
-    loadsprites(&pacmiku, &r_ghost, &y_ghost, &b_ghost, &g_ghost);
-    pacmiku.position.x = 800;
-    pacmiku.position.y = 400;
+    loadsprites(ghosts, &obj);
+    loadmiku(&pacmiku);
+    find_ini_pos(map, &pacmiku);
 
     while (!WindowShouldClose()) //todo o programa roda aqui
     {  
-        // 1. Event Handling
-        user_input(&pacmiku, map, pacmiku.position.x, pacmiku.position.y, &key);
-        user_key(&key, &pacmiku);
+        // 1. eventos
+        user_input(&pacmiku, map, &key, &hit_wall);
+        if(hit_wall == false) user_key(&pacmiku, map, &key, &hit_wall);
         eat_pellet(&pacmiku, map, &score);
         // 2. Update positions
         // 3. Drawing
         BeginDrawing();
-            draw_stationary(map);
-            drawpacman(&pacmiku);
+            draw_stationary(map, &obj);
+            drawpacman(&pacmiku, &key);
+            draw_hud(score);
             ClearBackground(BLACK);
         EndDrawing();
         
