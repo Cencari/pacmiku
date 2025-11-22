@@ -1,4 +1,3 @@
-#include <asm-generic/errno-base.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -37,11 +36,9 @@ static int dump_save_to_disk(const char *restrict filename, SAVE save_data);
 static int open_append_file(const char *restrict filename, FILE** file);
 static int add_element_save_file(const char *restrict filename, const size_t *restrict save_size, RECORD data);
 static int add_element_save_data(SAVE *restrict save_data, RECORD data);
-int add_element_save(const char *restrict filename, SAVE *restrict save_data, RECORD data);
-int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists);
-int create_record(RECORD **restrict record, const char *restrict player_name);
-int update_save_record(RECORD_LIST list, const char *restrict player_name, RECORD update);
-int update_save(const char *restrict filename, SAVE *restrict save_data, RECORD update);
+static int add_element_save(const char *restrict filename, SAVE *restrict save_data, RECORD data);
+static int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists);
+static int update_save_record(RECORD_LIST list, const char *restrict player_name, RECORD update);
 
 // Implementacao das Funcoes para load do save para memoria
 int load_save_game(char *restrict filename, SAVE **restrict save_data)
@@ -78,6 +75,9 @@ int load_save_game(char *restrict filename, SAVE **restrict save_data)
 
 int unload_save_game(const char *restrict filename, SAVE **restrict save_data)
 {
+    if(save_data == NULL) {return EINVAL;}
+    if(*save_data == NULL) {return 0;}
+    
     int error_check = 0;
 
     error_check = dump_save_to_disk(filename, **save_data);
@@ -142,6 +142,8 @@ static int save_memory_alloc(SAVE **restrict save_data)
 
     *save_data = malloc(sizeof(SAVE));
     if(*save_data == NULL) {return ENOMEM;}
+    (*save_data)->list = NULL;
+    (*save_data)->records_count = 0;
 
     return 0;
 }
@@ -339,8 +341,10 @@ static int open_append_file(const char *restrict filename, FILE** file)
     if(filename == NULL) {return EINVAL;}
     if(file == NULL) {return EINVAL;}
 
-    *file = fopen(filename, "ab");
+    *file = fopen(filename, "r+b");
     if(*file == NULL) {return ENOENT;}
+
+    fseek(*file, 0, SEEK_END);
     return 0;
 }
 
@@ -356,13 +360,14 @@ static int add_element_save_file(const char *restrict filename, const size_t *re
     if(error_check != 0){return error_check;}
 
     cont = fwrite(&data, sizeof(RECORD), 1, file);
-    if(cont != 1) {return EIO;}
+    if(cont != 1) {fclose(file);return EIO;}
 
     rewind(file);
 
-    cont = fwrite(&data, sizeof(size_t), 1, file);
-    if(cont != 1) {return EIO;}
+    cont = fwrite(save_size, sizeof(size_t), 1, file);
+    if(cont != 1) {fclose(file);return EIO;}
 
+    fclose(file);
     return 0;
 }
 
@@ -378,10 +383,11 @@ static int add_element_save_data(SAVE *restrict save_data, RECORD data)
 
     *tmp->record = data;
 
-    save_data->list->tail->next = tmp;
     tmp->prev = save_data->list->tail;
-    save_data->list->tail = tmp;
 
+    if(save_data->list->tail == NULL) { save_data->list->head = tmp; } else { save_data->list->tail->next = tmp; }
+
+    save_data->list->tail = tmp;
     save_data->list->tail->next = NULL;
 
     (*save_data).records_count += 1;
@@ -389,7 +395,7 @@ static int add_element_save_data(SAVE *restrict save_data, RECORD data)
     return 0;
 }
 
-int add_element_save(const char *restrict filename, SAVE *restrict save_data, RECORD data)
+static int add_element_save(const char *restrict filename, SAVE *restrict save_data, RECORD data)
 {
     
     int error_check = 0;
@@ -397,10 +403,10 @@ int add_element_save(const char *restrict filename, SAVE *restrict save_data, RE
     if(filename == NULL) {return EINVAL;}
     if(save_data == NULL) {return EINVAL;}
 
-    error_check = add_element_save_file(filename, &(*save_data).records_count, data);
+    error_check = add_element_save_data(save_data, data);
     if(error_check != 0) {return error_check;}
 
-    error_check = add_element_save_data(save_data, data);
+    error_check = add_element_save_file(filename, &(*save_data).records_count, data);
     if(error_check != 0) {return error_check;}
 
     return 0;
@@ -411,15 +417,15 @@ int create_record(RECORD **restrict record, const char *restrict player_name)
     if(record == NULL) {return EINVAL;}
     if(player_name == NULL) {return EINVAL;}
 
-    *record = (RECORD*) malloc(sizeof(RECORD));
+    *record = (RECORD*) calloc(1, sizeof(RECORD));
     if(*record == NULL) {return ENOMEM;}
 
-    strcpy((*record)->player_name, player_name);
-
+    strncpy((*record)->player_name, player_name, MAX_NAME_SIZE - 1);
+    (*record)->player_name[MAX_NAME_SIZE - 1] = '\0';
     return 0;
 }
 
-int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists)
+static int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists)
 {
     if(player_name == NULL) {return EINVAL;}
     if(exists == NULL) {return EINVAL;}
@@ -438,7 +444,7 @@ int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restri
     return 0;
 }
 
-int update_save_record(RECORD_LIST list, const char *restrict player_name, RECORD update)
+static int update_save_record(RECORD_LIST list, const char *restrict player_name, RECORD update)
 {
     if(player_name == NULL) {return EINVAL;}
     if(list.head == NULL) {return EINVAL;}
@@ -455,4 +461,26 @@ int update_save_record(RECORD_LIST list, const char *restrict player_name, RECOR
     }
 
     return ENOENT;
+}
+
+int update_save(const char *restrict filename, SAVE *restrict save_data, RECORD update)
+{
+    int error_check = 0;
+    bool exists = false;
+
+    error_check = name_exist(save_data->list->head, update.player_name, &exists);
+    if(error_check != 0) {return error_check;}
+
+    if(!exists)
+    {
+        error_check = add_element_save(filename, save_data, update);
+        if(error_check != 0) {return error_check;}
+        
+    } else 
+    {
+        error_check = update_save_record(*save_data->list, update.player_name, update);
+        if(error_check != 0) {return error_check;}
+    }
+
+    return 0;
 }
