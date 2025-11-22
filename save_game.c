@@ -1,3 +1,4 @@
+#include <asm-generic/errno-base.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -10,15 +11,16 @@
 #include "save_game.h"
 
 
-/* As assinaturas das funcos que o header fornece
+/* As assinaturas das funcoes que o header fornece
 
 int load_save_game(char *restrict filename, SAVE **restrict save_data);
 int unload_save_game(SAVE **restrict save_data);
 
 */
 
+// As assinaturas das Funcoes para load do save para memoria
 static int test_save(const char *restrict filename); //Verifica se o arquivo de save existe, se não existir cria ele com a marcação de 0 valores
-static int open_file(char *filename, FILE** file);
+static int open_file(const char *restrict filename, FILE** file);
 static int retrieve_save_size(FILE *restrict save_file, size_t *restrict size); //Pega a marcaçao da quantidade de valores no save
 static int save_memory_alloc(SAVE **restrict save_data);
 static int record_node_memory_alloc(RECORD_LIST *restrict list, size_t size);
@@ -29,9 +31,19 @@ static int record_node_memory_dealloc(RECORD_LIST **restrict list);
 static int record_list_memory_dealloc(RECORD_LIST **restrict list);
 static int save_memory_dealloc(SAVE **restrict save_data);
 static int unload_save(SAVE **restrict save_data);
+static int dump_save_to_disk(const char *restrict filename, SAVE save_data);
 
+// As assinaturas das Funcoes para modificar save
+static int open_append_file(const char *restrict filename, FILE** file);
+static int add_element_save_file(const char *restrict filename, const size_t *restrict save_size, RECORD data);
+static int add_element_save_data(SAVE *restrict save_data, RECORD data);
+int add_element_save(const char *restrict filename, SAVE *restrict save_data, RECORD data);
+int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists);
+int create_record(RECORD **restrict record, const char *restrict player_name);
+int update_save_record(RECORD_LIST list, const char *restrict player_name, RECORD update);
+int update_save(const char *restrict filename, SAVE *restrict save_data, RECORD update);
 
-
+// Implementacao das Funcoes para load do save para memoria
 int load_save_game(char *restrict filename, SAVE **restrict save_data)
 {
     int error_check = 0;
@@ -64,6 +76,19 @@ int load_save_game(char *restrict filename, SAVE **restrict save_data)
     return error_check;
 }
 
+int unload_save_game(const char *restrict filename, SAVE **restrict save_data)
+{
+    int error_check = 0;
+
+    error_check = dump_save_to_disk(filename, **save_data);
+    if(error_check != 0) {return error_check;}
+
+    error_check = unload_save(save_data);
+    if(error_check != 0) {return error_check;}
+
+    return 0;
+}
+
 static int test_save(const char *restrict filename)
 {
     if(filename == NULL) {return EINVAL;}
@@ -89,7 +114,7 @@ static int test_save(const char *restrict filename)
     return 0;
 }
 
-static int open_file(char *filename, FILE** file)
+static int open_file(const char *restrict filename, FILE** file)
 {
     if(filename == NULL) {return EINVAL;}
     if(file == NULL) {return EINVAL;}
@@ -283,12 +308,151 @@ static int unload_save(SAVE **restrict save_data)
     return 0;
 }
 
-int unload_save_game(SAVE **restrict save_data)
+static int dump_save_to_disk(const char *restrict filename, SAVE save_data)
+{
+    if(filename == NULL) {return EINVAL;}
+    size_t write_check = 0;
+    FILE *save_file = fopen(filename, "wb");
+    if(save_file == NULL) {return ENOENT;}
+
+    write_check = fwrite(&save_data.records_count, sizeof(size_t), 1, save_file);
+    if(write_check != 1) {fclose(save_file); return EIO;}
+    fflush(save_file);
+
+    RECORD_NODE *head = save_data.list->head;
+
+    for(size_t i = 0; i < save_data.records_count; i++)
+    {
+        write_check = fwrite(head->record, sizeof(RECORD), 1, save_file);
+        if(write_check != 1) {fclose(save_file); return EIO;}
+        head = head->next;
+    }
+
+    fclose(save_file);
+    return 0;
+}
+
+// Implementacao das Funcoes para modificar save
+
+static int open_append_file(const char *restrict filename, FILE** file)
+{
+    if(filename == NULL) {return EINVAL;}
+    if(file == NULL) {return EINVAL;}
+
+    *file = fopen(filename, "ab");
+    if(*file == NULL) {return ENOENT;}
+    return 0;
+}
+
+static int add_element_save_file(const char *restrict filename, const size_t *restrict save_size, RECORD data)
 {
     int error_check = 0;
+    size_t cont = 0;
+    if(filename == NULL) {return EINVAL;}
+    if(save_size == NULL) {return EINVAL;}
 
-    error_check = unload_save(save_data);
+    FILE *file = NULL;
+    error_check = open_append_file(filename, &file);
+    if(error_check != 0){return error_check;}
+
+    cont = fwrite(&data, sizeof(RECORD), 1, file);
+    if(cont != 1) {return EIO;}
+
+    rewind(file);
+
+    cont = fwrite(&data, sizeof(size_t), 1, file);
+    if(cont != 1) {return EIO;}
+
+    return 0;
+}
+
+static int add_element_save_data(SAVE *restrict save_data, RECORD data)
+{
+    if(save_data == NULL) {return EINVAL;}
+
+    RECORD_NODE *tmp = (RECORD_NODE*) malloc(sizeof(RECORD_NODE));
+    if(tmp == NULL) {return ENOMEM;}
+
+    tmp->record = (RECORD*) malloc(sizeof(RECORD));
+    if(tmp->record == NULL) {free(tmp);return ENOMEM;}
+
+    *tmp->record = data;
+
+    save_data->list->tail->next = tmp;
+    tmp->prev = save_data->list->tail;
+    save_data->list->tail = tmp;
+
+    save_data->list->tail->next = NULL;
+
+    (*save_data).records_count += 1;
+
+    return 0;
+}
+
+int add_element_save(const char *restrict filename, SAVE *restrict save_data, RECORD data)
+{
+    
+    int error_check = 0;
+
+    if(filename == NULL) {return EINVAL;}
+    if(save_data == NULL) {return EINVAL;}
+
+    error_check = add_element_save_file(filename, &(*save_data).records_count, data);
+    if(error_check != 0) {return error_check;}
+
+    error_check = add_element_save_data(save_data, data);
     if(error_check != 0) {return error_check;}
 
     return 0;
+}
+
+int create_record(RECORD **restrict record, const char *restrict player_name)
+{
+    if(record == NULL) {return EINVAL;}
+    if(player_name == NULL) {return EINVAL;}
+
+    *record = (RECORD*) malloc(sizeof(RECORD));
+    if(*record == NULL) {return ENOMEM;}
+
+    strcpy((*record)->player_name, player_name);
+
+    return 0;
+}
+
+int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists)
+{
+    if(player_name == NULL) {return EINVAL;}
+    if(exists == NULL) {return EINVAL;}
+
+    for(RECORD_NODE *tmp = head; tmp != NULL; tmp = tmp->next)
+    {
+        if(strcmp(tmp->record->player_name, player_name) == 0)
+        {
+            *exists = true;
+            return 0;
+        }
+    }
+
+    *exists = false;
+    
+    return 0;
+}
+
+int update_save_record(RECORD_LIST list, const char *restrict player_name, RECORD update)
+{
+    if(player_name == NULL) {return EINVAL;}
+    if(list.head == NULL) {return EINVAL;}
+
+    RECORD_NODE *head = list.head;
+
+    for(RECORD_NODE *tmp = head; tmp != NULL; tmp = tmp->next)
+    {
+        if(strcmp(tmp->record->player_name, player_name) == 0)
+        {
+            *tmp->record = update;
+            return 0;
+        }
+    }
+
+    return ENOENT;
 }
