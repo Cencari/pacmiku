@@ -9,6 +9,9 @@
 
 #include "./error_codes.h"
 
+#define MAX_ROWS 20
+#define MAX_COLUMNS 40
+
 int read_filename(char *restrict filename);
 int load_map(char *restrict filename, char **restrict buffer);
 int unload_map(char **restrict buffer);

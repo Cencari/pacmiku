@@ -7,11 +7,6 @@
 
 #include "./error_codes.h"
 
-// Definições (dever ser movidas para um header proprio futuramente)
-
-#define MAX_ROWS 20
-#define MAX_COLUMNS 40
-
 /*
 // Assinaturas das Funções fornecidas
 
