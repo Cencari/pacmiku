@@ -1,6 +1,8 @@
   
 # Pacmiku  
-  
+
+  ![](https://i.pinimg.com/736x/c0/34/68/c0346825af6a3c75453e5b79471c8607.jpg)
+
 Este projeto é uma reimplementação do clássico jogo Pacman desenvolvido em C utilizando a biblioteca raylib. Ele foi criado como trabalho final para a disciplina de Programação de Computadores 2 na UFRJ. O tema central é um Vocaloid, com foco na personagem Hatsune Miku.  
   
 ## Funções implementadas:  
@@ -32,7 +34,8 @@ Abaixo, detalhamos as contribuições e funcionalidades que já estão prontas n
 	* Macros implementadas:  
 		* MAX_ROWS (20) / MAX_COLUMNS (40): Define as dimensões fixas esperadas para a matriz do mapa a ser carregada.  
 		* EFILEFORM (144): Código de erro customizado para identificar formatação inválida dentro do arquivo de mapa.  
-  
+* Movimentação dos Ghosts:
+	* `SOON TO BE`
 ### Cláudio:  
   
 * Movimentação e desenho do pacman  
