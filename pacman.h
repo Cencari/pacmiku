@@ -1,6 +1,7 @@
 #ifndef PACMAN_H
 #define PACMAN_H
 #include <raylib.h>
+#include "load_map.h"
 
 
 typedef struct pacman{

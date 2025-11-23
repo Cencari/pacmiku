@@ -23,7 +23,7 @@ void eat_pellet(pacman* p, char** map, int* score, int* total_pellets){
 void user_input(pacman* p, char** map){
     int x = p->position.x;
     int y = p->position.y;
-    if((IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) && *(*(map) + x * y) != '#')  { p->key = 0; p->hit_wall = false; };
+    if((IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) && *(*(map + y) + x + 1) != '#')  { p->key = 0; p->hit_wall = false; };
     if((IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) && *(*(map + y + 1) + x) != '#')   { p->key = 1; p->hit_wall = false; };
     if((IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) && *(*(map + y) + x - 1) != '#')   { p->key = 2; p->hit_wall = false; };
     if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && *(*(map + y - 1) + x) != '#')     { p->key = 3; p->hit_wall = false; };
