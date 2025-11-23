@@ -1,1 +1,4 @@
 /pacmiku
+.*
+
+!.gitignore
