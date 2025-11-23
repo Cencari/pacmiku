@@ -12,8 +12,15 @@
 #define WIDTH 1600
 #define HEIGHT 840
 
-void game(char**, Font);
+typedef struct resources
+{
+    Vector2 mousePoint;
+    Font vocaloid;
+} resources;
 
+
+void game(char**, resources*);
+void menu(resources*, char** map);
 int main(void){
     int choice = 0;
     char** map;                 //matriz de ponteiros do mapa
@@ -43,17 +50,14 @@ int main(void){
 
     //abre a janela do jogo
     InitWindow(WIDTH, HEIGHT, "pacmiku");
+    resources res;
 
-    Font vocaloid = LoadFontEx("resources/VOC-RE.ttf", 40, 0, 0);
 
     SetTargetFPS(60);
 
     while (!WindowShouldClose()) //todo o programa roda aqui
     {
-        if(choice == 0){
-            game(map, vocaloid);
-            break;
-        }
+        menu(&res, map);
     }
 
     //unload a textura da memoria
@@ -63,7 +67,7 @@ int main(void){
     return 0;
 }
 
-void game(char** map, Font vocaloid){
+void game(char** map, resources* res){
     pacman pacmiku;
     ghost ghosts[4];
     map_objects obj;
@@ -101,11 +105,41 @@ void game(char** map, Font vocaloid){
             draw_pacman(&pacmiku);
             draw_ghost(ghosts);
             draw_score(score);
-            draw_caption(ghosts, obj, vocaloid, life);
+            draw_caption(ghosts, obj, res->vocaloid, life);
             ClearBackground(BLACK);
         EndDrawing();
     }
     unload_ghost_sprites(ghosts);
     unload_miku(&pacmiku);
     unloadsprites(&obj);
+}
+
+void menu(resources* res, char** map){
+    res->mousePoint = GetMousePosition();
+    Rectangle menu_buttons[4];
+    for(int i = 0; i < 4; i++){
+        menu_buttons[i].height = 80;
+        menu_buttons[i].width = 480;
+        menu_buttons[i].x = (WIDTH - menu_buttons[i].width)/2;
+        menu_buttons[i].y = (HEIGHT - menu_buttons[i].height - 400)/2 + 160*i;
+    }
+    if(CheckCollisionPointRec(res->mousePoint, menu_buttons[0])){
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, res);}
+    }
+    if(CheckCollisionPointRec(res->mousePoint, menu_buttons[1])){
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, res);}
+    }
+    if(CheckCollisionPointRec(res->mousePoint, menu_buttons[2])){
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, res);}
+    }
+    if(CheckCollisionPointRec(res->mousePoint, menu_buttons[3])){
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, res);}
+    }
+    BeginDrawing();
+        for(int i = 0; i < 4; i++){
+            DrawRectangle(menu_buttons[i].x, menu_buttons[i].y, menu_buttons->width, menu_buttons->height, GRAY);
+        }
+        DrawTextEx(res->vocaloid,"PLAY", (Vector2) {menu_buttons[0].x, menu_buttons[0].y}, 24, 2, WHITE);
+        ClearBackground(BLACK);
+    EndDrawing();
 }
