@@ -1,7 +1,7 @@
 #include "pacman.h"
 #include <raylib.h>
 
-void eat_pellet(pacman* p, char** map, int* score){
+void eat_pellet(pacman* p, char** map, int* score, int* total_pellets){
     int x = p->position.x;
     int y = p->position.y;
     switch (*(*(map + y) + x))
@@ -9,6 +9,7 @@ void eat_pellet(pacman* p, char** map, int* score){
     case '.':
         *score += 10;
         *(*(map + y) + x) = ' ';
+        (*total_pellets)--;
         break;
     case 'o':
         *score += 50;
@@ -19,15 +20,15 @@ void eat_pellet(pacman* p, char** map, int* score){
     }
 }
 //funções sobre o movimento do pacman
-void user_input(pacman* p, char** map, int* key, bool* hit_wall){
+void user_input(pacman* p, char** map){
     int x = p->position.x;
     int y = p->position.y;
-    if((IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) && *(*(map + y) + x + 1) != '#')  { *key = 0; *hit_wall = false; };
-    if((IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) && *(*(map + y + 1) + x) != '#')   { *key = 1; *hit_wall = false; };
-    if((IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) && *(*(map + y) + x - 1) != '#')   { *key = 2; *hit_wall = false; };
-    if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && *(*(map + y - 1) + x) != '#')     { *key = 3; *hit_wall = false; };
+    if((IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) && *(*(map + y) + x + 1) != '#')  { p->key = 0; p->hit_wall = false; };
+    if((IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) && *(*(map + y + 1) + x) != '#')   { p->key = 1; p->hit_wall = false; };
+    if((IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) && *(*(map + y) + x - 1) != '#')   { p->key = 2; p->hit_wall = false; };
+    if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && *(*(map + y - 1) + x) != '#')     { p->key = 3; p->hit_wall = false; };
 }
-void user_key(pacman* p, char** map, int* key, bool* hit_wall){
+void user_key(pacman* p, char** map){
     int x = p->position.x;
     int y = p->position.y;
     if(*(*(map+y)+x) == 'T'){
@@ -43,51 +44,42 @@ void user_key(pacman* p, char** map, int* key, bool* hit_wall){
         if(y == 19){
             p->position.y = 0;
         }
-        *key = *key+2/4;
-}
-    switch (*key)
+        p->key = (p->key+2)/4;
+    }
+    switch (p->key)
     {
     case 0:
-        if(*(*(map+y)+x+1) == '#'){ *hit_wall = true; break; }
+        if(*(*(map+y)+x+1) == '#'){ p->hit_wall = true; break; }
         p->position.x += 1;
         break;
     case 1:
-        if(*(*(map+y+1)+x) == '#'){ *hit_wall = true; break; }
+        if(*(*(map+y+1)+x) == '#'){ p->hit_wall = true; break; }
         p->position.y += 1;
         break;
     case 2:
-        if(*(*(map+y)+x-1) == '#'){ *hit_wall = true; break; }
+        if(*(*(map+y)+x-1) == '#'){ p->hit_wall = true; break; }
         p->position.x -= 1;
         break;
     case 3:
-        if(*(*(map+y-1)+x) == '#'){ *hit_wall = true; break; }
+        if(*(*(map+y-1)+x) == '#'){ p->hit_wall = true; break; }
         p->position.y -= 1;
         break;
     default:
         break;
     }
 }
-void find_ini_pos(char** map, pacman* pacmiku){
-    for(int i = 0; i < 20; i++){
-        for(int j = 0; j < 40; j++){
-            if(*(*(map+i)+j) == 'P'){
-                pacmiku->position.x = pacmiku->ini_pos.x = j;
-                pacmiku->position.y = pacmiku->ini_pos.y = i;
-                return;
-            }
-        }
-    }
-}
 //funções sobre a textura e desenho do pacman
-void drawpacman(pacman *p, int* key){
-    Vector2 reg;
-    reg.x = p->position.x * 40;
-    reg.y = p->position.y * 40;
-    DrawTextureV(p->tex[*key], reg, WHITE);
+void draw_pacman(pacman *p){
+    DrawTextureV(p->tex[p->key], (Vector2){p->position.x * 40, p->position.y * 40}, WHITE);
 }
-void loadmiku(pacman* p){
+void load_miku(pacman* p){
     p->tex[0] = LoadTexture("sprites/pacman/pacman_d.png");
     p->tex[1] = LoadTexture("sprites/pacman/pacman_s.png");
     p->tex[2] = LoadTexture("sprites/pacman/pacman_a.png");
     p->tex[3] = LoadTexture("sprites/pacman/pacman_w.png");
+}
+void unload_miku(pacman* p){
+    for(int i = 0; i < 4; i++){
+        UnloadTexture(p->tex[i]);
+    }
 }

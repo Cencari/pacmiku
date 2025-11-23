@@ -3,21 +3,18 @@
 #include <stdio.h>
 
 
-void loadsprites(ghost* ghosts, map_objects* obj){
+void loadsprites(map_objects* obj){
     //caso dê erro o programa continua mas o sprite virá vazio
-    ghosts[0].tex = LoadTexture("sprites/red.png");
-    ghosts[1].tex = LoadTexture("sprites/blue.png");
-    ghosts[2].tex = LoadTexture("sprites/yellow.png");
-    ghosts[3].tex = LoadTexture("sprites/green.png");
     obj->pellet = LoadTexture("sprites/ball.png");
-    
+    obj->scallion = LoadTexture("sprites/scallion.png");
+    obj->power_pellet = LoadTexture("sprites/power_pellet.png");
+    obj->portal = LoadTexture("sprites/portal.png");
 }
-
-void unloadsprites(pacman* p, ghost* r, ghost* b, ghost* y, ghost* g){
-    UnloadTexture(r->tex);
-    UnloadTexture(y->tex);
-    UnloadTexture(b->tex);
-    UnloadTexture(g->tex);
+void unloadsprites(map_objects* obj){
+    UnloadTexture(obj->pellet);
+    UnloadTexture(obj->scallion);
+    UnloadTexture(obj->power_pellet);
+    UnloadTexture(obj->portal);
 }
 
 void draw_stationary(char** map, map_objects* obj){
@@ -42,8 +39,45 @@ void draw_stationary(char** map, map_objects* obj){
         }
     }
 }
-void draw_hud(int score){
+void draw_score(int score){
     char str_score[7];
     sprintf(str_score, "%d", score);
-    DrawText(str_score, 20, 800, 24, WHITE);
+    DrawText(str_score, 800, 800, 24, WHITE);
+}
+void draw_caption(ghost* g, map_objects obj, Font vocaloid, int life){
+    for(int i = 0; i < life; i++){
+        DrawTexture(obj.scallion, 20 + i*40, 800, WHITE);
+    }
+    DrawTextEx(vocaloid, "level 1", (Vector2) {1000, 810}, 20, 2, WHITE);
+    DrawTextEx(vocaloid, "pellet", (Vector2) {1200, 810}, 20, 2, WHITE);
+    DrawTexture(obj.pellet, 1280, 800, WHITE);
+    DrawTextEx(vocaloid, "power",(Vector2) {1320, 810}, 20, 2, WHITE);
+    DrawTexture(obj.power_pellet, 1380, 800, WHITE);
+    DrawTextEx(vocaloid, "portal",(Vector2) {1420, 810}, 20, 2, WHITE);
+    DrawTexture(obj.portal, 1500, 800, WHITE);
+}
+void find_ini_pos(char** map, pacman* p, ghost* g){
+    int num = 0;
+    for(int i = 0; i < 20; i++){
+        for(int j = 0; j < 40; j++){
+            if(*(*(map+i)+j) == 'P'){
+                p->position = p->ini_pos = (Vector2) {j,i};
+            }
+            if(*(*(map+i)+j) == 'F'){
+                g[num].position = g[num].ini_pos = (Vector2) {j,i};
+                num++;
+            }
+        }
+    }
+}
+void count_pellets(char** map, int* total_pellets){
+    for (int i = 0; i < 20; i++)
+    {
+        for (int j = 0; j < 40; j++)
+        {
+            if(*(*(map+i)+j) == '.') (*total_pellets)++;
+        }
+        
+    }
+    
 }

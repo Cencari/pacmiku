@@ -7,14 +7,16 @@ typedef struct pacman{
     Vector2 position;
     Vector2 ini_pos;
     Texture2D tex[4];
+    bool hit_wall;
+    int key;
 }pacman;
 
-void user_input(pacman* p, char** map, int* key, bool* hitwall);
-void user_key(pacman* p, char** map, int* key, bool* hitwall);
-void eat_pellet(pacman* p, char** map, int* score);
-void find_ini_pos(char** map, pacman* pacmiku);
+//funções de movimento
+void user_input(pacman* p, char** map);
+void user_key(pacman* p, char** map);
+void eat_pellet(pacman* p, char** map, int* score, int* total_pellets);             //desaparece com os pellets
 //funções sobre textura
-void drawpacman(pacman *p, int* key); //desenha o pacman no mapa
-void loadmiku(pacman* p);             //faz o load da textura na gpu
-
+void draw_pacman(pacman *p);                           //desenha o pacman no mapa
+void load_miku(pacman* p);                                       //faz o load da textura na gpu
+void unload_miku(pacman* p);
 #endif

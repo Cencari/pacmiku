@@ -4,6 +4,8 @@
         "stdio.h": "c",
         "raylib.h": "c",
         "pacman.h": "c",
-        "ghost.h": "c"
+        "ghost.h": "c",
+        "map": "c",
+        "format": "c"
     }
 }
