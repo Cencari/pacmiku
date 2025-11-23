@@ -119,11 +119,12 @@ static int read_file_to_buffer(FILE *file, size_t const rows, char *restrict buf
         for(unsigned int j = 0; j < columns; j++)
         {
             readed_char = fgetc(file);
-            if(((char)readed_char) == EOF || ((char)readed_char) == '\n') {return EFILEFORM;}
+            if(readed_char == EOF || ((char)readed_char) == '\n') {return EFILEFORM;}
             *(buffer + i * columns + j) = (char) readed_char;
         }
         readed_char = fgetc(file);
-        if(((char)readed_char) != '\n' && ((char)readed_char) != EOF) {return EFILEFORM;}
+        if (((char)readed_char) == '\r') {readed_char = fgetc(file);}
+        if(((char)readed_char) != '\n' && readed_char != EOF) {return EFILEFORM;}
     }
     return 0;
 }
