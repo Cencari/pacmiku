@@ -16,6 +16,7 @@ typedef struct resources
 {
     Vector2 mousePoint;
     Font vocaloid;
+    Texture2D menu_button;
 } resources;
 
 
@@ -23,8 +24,9 @@ void game(char**, resources*);
 void menu(resources*, char** map);
 int main(void){
     int choice = 0;
-    char** map;                 //matriz de ponteiros do mapa
-
+    char* map;                 //matriz de ponteiros do mapa
+    load_map("mapas/mapa1.txt", &map);
+    /*
     map = (char**) malloc(sizeof(char*) * 20);
     for(int i = 0; i < 20; i++){
         *(map+i) = (char*) malloc(sizeof(char) * 40);
@@ -39,25 +41,25 @@ int main(void){
             }
         }
     }
-    *(*(map+1)+1) = 'P';
+        *(*(map+1)+1) = 'P';
     *(*(map+1)) = 'T';
     *(*(map+1)+39) = 'T';
     *(*(map+18)+1) = 'F';
     *(*(map+18)+2) = 'F';
     *(*(map+18)+3) = 'F';
     *(*(map+18)+4) = 'F';
+    */
 
 
     //abre a janela do jogo
     InitWindow(WIDTH, HEIGHT, "pacmiku");
     resources res;
-
-
+    res.menu_button = LoadTexture("sprites/menu_button1.png");
     SetTargetFPS(60);
 
     while (!WindowShouldClose()) //todo o programa roda aqui
     {
-        menu(&res, map);
+        menu(&res, &map);
     }
 
     //unload a textura da memoria
@@ -117,6 +119,11 @@ void game(char** map, resources* res){
 void menu(resources* res, char** map){
     res->mousePoint = GetMousePosition();
     Rectangle menu_buttons[4];
+    int selection = 0;
+    if(IsKeyPressed(KEY_DOWN)){
+
+    }
+    if(IsKeyPressed())
     for(int i = 0; i < 4; i++){
         menu_buttons[i].height = 80;
         menu_buttons[i].width = 480;
@@ -137,9 +144,12 @@ void menu(resources* res, char** map){
     }
     BeginDrawing();
         for(int i = 0; i < 4; i++){
-            DrawRectangle(menu_buttons[i].x, menu_buttons[i].y, menu_buttons->width, menu_buttons->height, GRAY);
+            DrawTexture(res->menu_button, menu_buttons[i].x, menu_buttons[i].y, WHITE);
         }
-        DrawTextEx(res->vocaloid,"PLAY", (Vector2) {menu_buttons[0].x, menu_buttons[0].y}, 24, 2, WHITE);
+        DrawTextEx(res->vocaloid,"PLAY", (Vector2) {menu_buttons[0].x + 180, menu_buttons[0].y + 14}, 56, 2, WHITE);
+        DrawTextEx(res->vocaloid,"LOAD MAP", (Vector2) {menu_buttons[1].x + 120, menu_buttons[1].y + 14}, 56, 2, WHITE);
+        DrawTextEx(res->vocaloid,"BEST SCORES", (Vector2) {menu_buttons[2].x + 60, menu_buttons[2].y + 14}, 56, 2, WHITE);
+        DrawTextEx(res->vocaloid,"EXIT", (Vector2) {menu_buttons[3].x + 180, menu_buttons[3].y + 14}, 56, 2, WHITE);
         ClearBackground(BLACK);
     EndDrawing();
 }

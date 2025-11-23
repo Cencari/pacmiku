@@ -38,9 +38,26 @@ Abaixo, detalhamos as contribuições e funcionalidades que já estão prontas n
 	* `SOON TO BE`
 ### Cláudio:  
   
-* Movimentação e desenho do pacman  
-* Drawing parcial das legendas  
-   
+* Movimentação e desenho do pacman
+    * Funções implementadas:
+        * void user_input(pacman* p, char** map);
+        * void user_key(pacman* p, char** map);
+        * void eat_pellet(pacman* p, char** map, int* score, int* total_pellets);             //desaparece com os pellets
+        * //funções sobre textura
+        * void draw_pacman(pacman *p);                           //desenha o pacman no mapa
+        * void load_miku(pacman* p);                                       //faz o load da textura na gpu
+        * void unload_miku(pacman* p);
+* Drawing parcial das legendas
+   * Funções implementadas:
+        * void loadsprites(map_objects* obj);
+        * void unloadsprites(map_objects* obj);
+
+        * void count_pellets(char** map, int* total_pellets);
+
+        * void draw_stationary(char** map, map_objects* obj);
+        * void draw_score(int score);
+        * void draw_caption(ghost* g, map_objects obj, Font vocaloid, int life);
+        * void find_ini_pos(char** map, pacman* p, ghost* g);                 //encontra a posição inicial do pacman e fantasmas
 ## To-Do List:  
   
 * Menu de pause durante o jogo  
