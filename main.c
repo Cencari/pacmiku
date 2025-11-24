@@ -20,11 +20,11 @@ typedef struct resources
 } resources;
 
 
-void game(char**, resources*);
+void game(char**, resources*, pacman* pacmiku, ghost* ghosts);
 int main(void){
     int choice = 0;
     char** map;                 //matriz de ponteiros do mapa
-
+    
     map = (char**) malloc(sizeof(char*) * 20);
     for(int i = 0; i < 20; i++){
         *(map+i) = (char*) malloc(sizeof(char) * 40);
@@ -50,8 +50,15 @@ int main(void){
 
     //abre a janela do jogo
     InitWindow(WIDTH, HEIGHT, "pacmiku");
+
     resources res;
+    pacman pacmiku;
+    ghost ghosts[4];
+
+    load_miku(&pacmiku);
+    load_ghosts(ghosts);
     res.menu_button = LoadTexture("sprites/menu_button1.png");
+
     SetTargetFPS(60);
 
     while (!WindowShouldClose()) //todo o programa roda aqui
@@ -67,16 +74,16 @@ int main(void){
         menu_buttons[i].height = 80;
         menu_buttons[i].width = 480;
         menu_buttons[i].x = (WIDTH - menu_buttons[i].width)/2;
-        menu_buttons[i].y = (HEIGHT - menu_buttons[i].height - 400)/2 + 160*i;
+        menu_buttons[i].y = (HEIGHT - menu_buttons[i].height - 280)/2 + 140*i;
     }
     if(CheckCollisionPointRec(res.mousePoint, menu_buttons[0])){
-        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, &res);}
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, &res, &pacmiku, ghosts);}
     }
     if(CheckCollisionPointRec(res.mousePoint, menu_buttons[1])){
-        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, &res);}
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
     }
     if(CheckCollisionPointRec(res.mousePoint, menu_buttons[2])){
-        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, &res);}
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
     }
     if(CheckCollisionPointRec(res.mousePoint, menu_buttons[3])){
         if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
@@ -85,7 +92,7 @@ int main(void){
         for(int i = 0; i < 4; i++){
             DrawTexture(res.menu_button, menu_buttons[i].x, menu_buttons[i].y, WHITE);
         }
-        DrawTextEx(res.vocaloid,"PLAY", (Vector2) {menu_buttons[0].x + 180, menu_buttons[0].y + 14}, 56, 2, WHITE);
+        DrawTextEx(res.vocaloid,"NEW GAME", (Vector2) {menu_buttons[0].x + 120, menu_buttons[0].y + 14}, 56, 2, WHITE);
         DrawTextEx(res.vocaloid,"LOAD MAP", (Vector2) {menu_buttons[1].x + 120, menu_buttons[1].y + 14}, 56, 2, WHITE);
         DrawTextEx(res.vocaloid,"BEST SCORES", (Vector2) {menu_buttons[2].x + 60, menu_buttons[2].y + 14}, 56, 2, WHITE);
         DrawTextEx(res.vocaloid,"EXIT", (Vector2) {menu_buttons[3].x + 180, menu_buttons[3].y + 14}, 56, 2, WHITE);
@@ -94,56 +101,57 @@ int main(void){
     }
 
     //unload a textura da memoria
+    unload_ghost_sprites(ghosts);
+    unload_miku(&pacmiku);
     //fecha o jogo :)
-    end:
+
     CloseWindow();
     
     return 0;
 }
 
-void game(char** map, resources* res){
-    pacman pacmiku;
-    ghost ghosts[4];
+void game(char** map, resources* res, pacman* pacmiku, ghost* ghosts){
     map_objects obj;
 
-    pacmiku.key = 0;                //buffer que guarda a tecla do usuario
-    pacmiku.hit_wall = true;        //booleano que sinaliza se o pacman bateu em uma parede
+    pacmiku->key = 0;                //buffer que guarda a tecla do usuario
+    pacmiku->hit_wall = true;        //booleano que sinaliza se o pacman bateu em uma parede
     int score = 0;                  //pontuação do jogador
-    int life = 3;                       //vidas do jogador
+    short int life = 3;                       //vidas do jogador
     int level = 1;                      //level do mapa
     int total_pellets = 0;          //total de pellets do mapa
-    loadsprites(&obj);
-    load_miku(&pacmiku);
-    load_ghosts(ghosts);
+    int key_selection;
+    short int count = 0;
 
-    find_ini_pos(map, &pacmiku, ghosts);
+    find_ini_pos(map, pacmiku, ghosts);
     for(int i = 0; i < 4; i++){
         ghosts[i].key = time(NULL) % 4;
     }
-
+    loadsprites(&obj);
     count_pellets(map, &total_pellets);
     
     while(!WindowShouldClose()){
         // 1. eventos
-        user_input(&pacmiku, map);
-        if(pacmiku.hit_wall == false) user_key(&pacmiku, map);
-        eat_pellet(&pacmiku, map, &score, &total_pellets);
-
-        for(int i = 0; i < 4; i++){
-            basic_ghost_mov(&ghosts[i], map);
+        key_selection = GetKeyPressed();
+        if(key_selection != KEY_TAB){
+            user_input(pacmiku, map);
+            if(pacmiku->hit_wall == false) user_key(pacmiku, map);
+            eat_pellet(pacmiku, map, &score, &total_pellets);
+            for(int i = 0; i < 4; i++){
+                basic_ghost_mov(&ghosts[i], map);
+            }
         }
+
         // 2. Update positions
         // 3. Drawing
         BeginDrawing();
             draw_stationary(map, &obj);
-            draw_pacman(&pacmiku);
+            draw_pacman(pacmiku);
             draw_ghost(ghosts);
             draw_score(score);
             draw_caption(ghosts, obj, res->vocaloid, life);
             ClearBackground(BLACK);
         EndDrawing();
     }
-    unload_ghost_sprites(ghosts);
-    unload_miku(&pacmiku);
+
     unloadsprites(&obj);
 }
