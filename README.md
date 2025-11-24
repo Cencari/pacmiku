@@ -62,17 +62,19 @@ Abaixo, detalhamos as contribuições e funcionalidades que já estão prontas n
         * void draw_score(int score);
         * void draw_caption(ghost* g, map_objects obj, Font vocaloid, int life);
         * void find_ini_pos(char** map, pacman* p, ghost* g);                 //encontra a posição inicial do pacman e fantasmas
+
 ## To-Do List:  
   
 * Menu de pause durante o jogo  
 * Menu  
-* Implementar as funções do caio na main  
 * Sistema de adicionar pontuação  
-* Diminuir probabilidade de fantasmas irem para o mesmo bloco  
 * Sincronização dos frames de movimentação/logica de jogo e desenho
 * Implementar o modo invulneravel (Tanto a fulga do fantasma, quanto a invunerabiidade de miku)
 * Modificar save para suportar os niveis e o estado exato do jogo
-* achar audios e musicas; Adicionar esses audios e musicas no jogo  
+* achar audios e musicas; Adicionar esses audios e musicas no jogo
+
+### Se der tempo:  
+
 * Revisar codigo para um padrão uniforme de desenvolvimento
 * Retocar os sprintes
 * fazer pixel art mais bonitinhas de vocaloids  
