@@ -61,22 +61,22 @@ int ghost_mov(ghost *restrict ghost_entity, const char *restrict map)
 
 
 void load_ghosts(ghost* g){
-    g[0].tex[0] = LoadTexture("teto/teto_d.png");
-    g[0].tex[1] = LoadTexture("teto/teto_s.png");
-    g[0].tex[2] = LoadTexture("teto/teto_a.png");
-    g[0].tex[3] = LoadTexture("teto/teto_w.png");
-    g[1].tex[0] = LoadTexture("rin/rin_d.png");
-    g[1].tex[1] = LoadTexture("rin/rin_s.png");
-    g[1].tex[2] = LoadTexture("rin/rin_a.png");
-    g[1].tex[3] = LoadTexture("rin/rin_w.png");
-    g[2].tex[0] = LoadTexture("gumi/gumi_d.png");
-    g[2].tex[1] = LoadTexture("gumi/gumi_s.png");
-    g[2].tex[2] = LoadTexture("gumi/gumi_a.png");
-    g[2].tex[3] = LoadTexture("gumi/gumi_w.png");
-    g[3].tex[0] = LoadTexture("ai/ai_d.png");
-    g[3].tex[1] = LoadTexture("ai/ai_s.png");
-    g[3].tex[2] = LoadTexture("ai/ai_a.png");
-    g[3].tex[3] = LoadTexture("ai/ai_w.png");
+    g[0].tex[0] = LoadTexture("sprites/teto/teto_d.png");
+    g[0].tex[1] = LoadTexture("sprites/teto/teto_s.png");
+    g[0].tex[2] = LoadTexture("sprites/teto/teto_a.png");
+    g[0].tex[3] = LoadTexture("sprites/teto/teto_w.png");
+    g[1].tex[0] = LoadTexture("sprites/rin/rin_d.png");
+    g[1].tex[1] = LoadTexture("sprites/rin/rin_s.png");
+    g[1].tex[2] = LoadTexture("sprites/rin/rin_a.png");
+    g[1].tex[3] = LoadTexture("sprites/rin/rin_w.png");
+    g[2].tex[0] = LoadTexture("sprites/gumi/gumi_d.png");
+    g[2].tex[1] = LoadTexture("sprites/gumi/gumi_s.png");
+    g[2].tex[2] = LoadTexture("sprites/gumi/gumi_a.png");
+    g[2].tex[3] = LoadTexture("sprites/gumi/gumi_w.png");
+    g[3].tex[0] = LoadTexture("sprites/ia/ia_d.png");
+    g[3].tex[1] = LoadTexture("sprites/ia/ia_s.png");
+    g[3].tex[2] = LoadTexture("sprites/ia/ia_a.png");
+    g[3].tex[3] = LoadTexture("sprites/ia/ia_w.png");
 }
 void unload_ghost_sprites(ghost* ghosts){
     for(int i = 0; i < 4; i++){

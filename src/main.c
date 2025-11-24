@@ -50,7 +50,6 @@ int main(void){
     {
     res.mousePoint = GetMousePosition();
     Rectangle menu_buttons[4];
-    int selection = 0;
     for(int i = 0; i < 4; i++){
         menu_buttons[i].height = 80;
         menu_buttons[i].width = 480;

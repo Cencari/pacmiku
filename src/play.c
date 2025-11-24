@@ -2,6 +2,7 @@
 #include "load_map.h"
 #include <raylib.h>
 #include <stdio.h>
+#include "error_codes.h"
 
 #define HATSUNE_PINK (Color) {252, 79, 184, 255}
 
@@ -31,6 +32,7 @@ void draw_stationary(char* map, map_objects* obj){
                 DrawRectangle(40*j, 40* i, 40, 40, BLUE);
                 break;
             case 'o':
+                DrawTexture(obj->power_pellet, 40*j, 40 * i, WHITE);
                 break;
             case 'T':
                 DrawRectangle(40*j, 40* i, 40, 40, PINK);
@@ -42,8 +44,8 @@ void draw_stationary(char* map, map_objects* obj){
     }
 }
 void draw_score(unsigned int score){
-    char str_score[11];
-    sprintf(str_score, "%d", score);
+    char str_score[6];
+    sprintf(str_score, "%d", score % 100000);
     DrawText(str_score, 800, 800, 24, WHITE);
 }
 void draw_caption(map_objects obj, Font vocaloid, int life){
@@ -58,12 +60,14 @@ void draw_caption(map_objects obj, Font vocaloid, int life){
     DrawTextEx(vocaloid, "portal",(Vector2) {1420, 810}, 20, 2, WHITE);
     DrawTexture(obj.portal, 1500, 800, WHITE);
 }
-void find_ini_pos(char* map, pacman* p, ghost* g){
+int find_ini_pos(char* map, pacman* p, ghost* g){
     int num = 0;
+    int num1 = 0;
     for(int i = 0; i < 20; i++){
         for(int j = 0; j < 40; j++){
             if(*( map + (j) + MAX_COLUMNS * (i)) == 'P'){
                 p->position = p->ini_pos = (Vector2) {(float)j,(float)i};
+                num1++;
             }
             if(*( map + (j) + MAX_COLUMNS * (i)) == 'F'){
                 g[num].position = g[num].ini_pos = (Vector2) {(float)j,(float)i};
@@ -71,6 +75,7 @@ void find_ini_pos(char* map, pacman* p, ghost* g){
             }
         }
     }
+    if(num == 0 || num1 == 0) {error_print(EFILEFORM); return EFILEFORM;}
 }
 void count_pellets(char* map, int* total_pellets){
     for (int i = 0; i < 20; i++)
@@ -93,27 +98,31 @@ int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_entity, 
     Rectangle* menu_buttons;
     res->mousePoint = GetMousePosition();
     menu_buttons = (Rectangle*) malloc(sizeof(Rectangle)*5);
+    if(menu_buttons == NULL){
+        error_print(ENOMEM);
+        return ENOMEM;
+    }
         for(int i = 0; i < 5; i++){
-            menu_buttons[i].height = 80;
-            menu_buttons[i].width = 480;
-            menu_buttons[i].x = (WIDTH - menu_buttons[i].width)/2;
-            menu_buttons[i].y = (float) ((int) (menu_buttons[i].height) + 140*i);
+            (menu_buttons+i)->height = 80;
+            (menu_buttons+i)->width = 480;
+            (menu_buttons+i)->x = (WIDTH - (menu_buttons+i)->width)/2;
+            (menu_buttons+i)->y = (float) ((int) ((menu_buttons+i)->height) + 140*i);
         }
     while(true){
         if(CheckCollisionPointRec(res->mousePoint, menu_buttons[0])){
-            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){free(menu_buttons);}
+            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
             }
         if(CheckCollisionPointRec(res->mousePoint, menu_buttons[1])){
-            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){free(menu_buttons);}
+            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
         }
         if(CheckCollisionPointRec(res->mousePoint, menu_buttons[2])){
-            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){free(menu_buttons);}
+            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
         }
         if(CheckCollisionPointRec(res->mousePoint, menu_buttons[3])){
-            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){exit_game(pacmiku, obj, ghost_entity);free(menu_buttons);}
+            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){exit_game(pacmiku, obj, ghost_entity);break;}
         }
         if(CheckCollisionPointRec(res->mousePoint, menu_buttons[4])){
-            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){free(menu_buttons);}
+            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
         }
         BeginDrawing();
             ClearBackground(BLACK);
@@ -133,5 +142,7 @@ int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_entity, 
             DrawTextEx(res->vocaloid,"RETURN", (Vector2) {menu_buttons[4].x + 120, menu_buttons[4].y + 14}, 56, 2, HATSUNE_PINK);
         EndDrawing();
     }
+    free(menu_buttons);
+    return 0;
 }
 

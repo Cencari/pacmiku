@@ -34,16 +34,16 @@ void user_key(pacman* p, char* map){
     int y = (int) p->position.y;
     if(*( map + (x) + MAX_COLUMNS * (y)) == 'T'){
         if(x == 39){
-            p->position.x = 0;
+            p->position.x = 1;
         }
         if(x == 0){
-            p->position.x = 39;
+            p->position.x = 38;
         }
         if(y == 0){
-            p->position.y = 19;
+            p->position.y = 18;
         }
         if(y == 19){
-            p->position.y = 0;
+            p->position.y = 1;
         }
         p->key = (p->key+2)/4;
     }
