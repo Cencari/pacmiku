@@ -2,10 +2,10 @@
 #include "ghost.h"
 #include "time.h"
 
-void basic_ghost_mov(ghost* g, char** map){
+void basic_ghost_mov(ghost* g, char* map){
     int x = g->position.x;
     int y = g->position.y;
-    if(*(*(map+y)+x) == 'T'){
+    if(*( map + (x) * MAX_COLUMNS + (y)) == 'T'){
         if(x == 39){
             g->position.x = 0;
         }
@@ -23,19 +23,19 @@ void basic_ghost_mov(ghost* g, char** map){
     switch (g->key)
     {
     case 0:
-        if(*(*(map+y)+x+1) == '#') {break;}
+        if(*( map + (x+1) * MAX_COLUMNS + (y)) == '#') {break;}
         g->position.x += 1;
         break;
     case 1:
-        if(*(*(map+y+1)+x) == '#') {break;}
+        if(*( map + (x) * MAX_COLUMNS + (y+1)) == '#') {break;}
         g->position.y += 1;
         break;
     case 2:
-        if(*(*(map+y)+x-1) == '#') {break;}
+        if(*( map + (x-1) * MAX_COLUMNS + (y)) == '#') {break;}
         g->position.x -= 1;
         break;
     case 3:
-        if(*(*(map+y-1)+x) == '#') {break;}
+        if(*( map + (x) * MAX_COLUMNS + (y-1)) == '#') {break;}
         g->position.y -= 1;
         break;
     default:

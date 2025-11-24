@@ -20,32 +20,20 @@ typedef struct resources
 } resources;
 
 
-void game(char**, resources*, pacman* pacmiku, ghost* ghosts);
+void game(char*, resources*, pacman* pacmiku, ghost* ghosts);
 int main(void){
     int choice = 0;
-    char** map;                 //matriz de ponteiros do mapa
+    char* map;                 //matriz de ponteiros do mapa
     
-    map = (char**) malloc(sizeof(char*) * 20);
-    for(int i = 0; i < 20; i++){
-        *(map+i) = (char*) malloc(sizeof(char) * 40);
-    }
-    for(int i = 0; i < 20; i++){
-        for(int j = 0; j < 40; j++){
-            if((i == 0 || i == 19 || j == 0 || j == 39)){
-                *(*(map+i)+j) = '#';
-            }
-            else{
-                *(*(map+i)+j) = '.';
-            }
-        }
-    }
-    *(*(map+1)+1) = 'P';
-    *(*(map+1)) = 'T';
-    *(*(map+1)+39) = 'T';
-    *(*(map+18)+1) = 'F';
-    *(*(map+18)+2) = 'F';
-    *(*(map+18)+3) = 'F';
-    *(*(map+18)+4) = 'F';
+    load_map("mapas/mapa1.txt", &map);
+    
+    *( map + (1) * MAX_COLUMNS + (1)) = 'P';
+    *( map + (1) * MAX_COLUMNS ) = 'T';
+    *( map + (39) * MAX_COLUMNS + (1)) = 'T';
+    *( map + (1) * MAX_COLUMNS + (18)) = 'F';
+    *( map + (2) * MAX_COLUMNS + (18)) = 'F';
+    *( map + (3) * MAX_COLUMNS + (18)) = 'F';
+    *( map + (4) * MAX_COLUMNS + (18)) = 'F';
 
 
     //abre a janela do jogo
@@ -100,13 +88,15 @@ int main(void){
         ClearBackground(BLACK);
     EndDrawing();
     }
+    
+    unload_map(&map);
 
     //exit_game(&pacmiku, &obj, ghosts);
     
     return 0;
 }
 
-void game(char** map, resources* res, pacman* pacmiku, ghost* ghosts){
+void game(char* map, resources* res, pacman* pacmiku, ghost* ghosts){
     map_objects obj;
 
     pacmiku->key = 0;                //buffer que guarda a tecla do usuario

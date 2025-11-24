@@ -17,10 +17,10 @@ void unloadsprites(map_objects* obj){
     UnloadTexture(obj->portal);
 }
 
-void draw_stationary(char** map, map_objects* obj){
+void draw_stationary(char* map, map_objects* obj){
     for(int i = 0; i < 20; i++){
         for(int j = 0; j < 40; j++){
-            switch (*(*(map+i)+j))
+            switch (*( map + (j) * MAX_COLUMNS + (i)))
             {
             case '.':
                 DrawTexture(obj->pellet, 40* j, 40 * i, GOLD);
@@ -56,26 +56,26 @@ void draw_caption(ghost* g, map_objects obj, Font vocaloid, int life){
     DrawTextEx(vocaloid, "portal",(Vector2) {1420, 810}, 20, 2, WHITE);
     DrawTexture(obj.portal, 1500, 800, WHITE);
 }
-void find_ini_pos(char** map, pacman* p, ghost* g){
+void find_ini_pos(char* map, pacman* p, ghost* g){
     int num = 0;
     for(int i = 0; i < 20; i++){
         for(int j = 0; j < 40; j++){
-            if(*(*(map+i)+j) == 'P'){
+            if(*( map + (j) * MAX_COLUMNS + (i)) == 'P'){
                 p->position = p->ini_pos = (Vector2) {j,i};
             }
-            if(*(*(map+i)+j) == 'F'){
+            if(*( map + (j) * MAX_COLUMNS + (i)) == 'F'){
                 g[num].position = g[num].ini_pos = (Vector2) {j,i};
                 num++;
             }
         }
     }
 }
-void count_pellets(char** map, int* total_pellets){
+void count_pellets(char* map, int* total_pellets){
     for (int i = 0; i < 20; i++)
     {
         for (int j = 0; j < 40; j++)
         {
-            if(*(*(map+i)+j) == '.') (*total_pellets)++;
+            if(*( map + (j) * MAX_COLUMNS + (i)) == '.') (*total_pellets)++;
         }
         
     }
