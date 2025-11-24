@@ -54,6 +54,7 @@ int main(void){
     resources res;
     pacman pacmiku;
     ghost ghosts[4];
+    //map_objects obj;
 
     load_miku(&pacmiku);
     load_ghosts(ghosts);
@@ -100,12 +101,7 @@ int main(void){
     EndDrawing();
     }
 
-    //unload a textura da memoria
-    unload_ghost_sprites(ghosts);
-    unload_miku(&pacmiku);
-    //fecha o jogo :)
-
-    CloseWindow();
+    //exit_game(&pacmiku, &obj, ghosts);
     
     return 0;
 }
@@ -119,7 +115,7 @@ void game(char** map, resources* res, pacman* pacmiku, ghost* ghosts){
     short int life = 3;                       //vidas do jogador
     int level = 1;                      //level do mapa
     int total_pellets = 0;          //total de pellets do mapa
-    int key_selection;
+    int key_selection = 0;
     short int count = 0;
 
     find_ini_pos(map, pacmiku, ghosts);
@@ -131,7 +127,7 @@ void game(char** map, resources* res, pacman* pacmiku, ghost* ghosts){
     
     while(!WindowShouldClose()){
         // 1. eventos
-        key_selection = GetKeyPressed();
+        if(GetKeyPressed() == KEY_TAB) {key_selection = 1;}
         if(key_selection != KEY_TAB){
             user_input(pacmiku, map);
             if(pacmiku->hit_wall == false) user_key(pacmiku, map);
@@ -140,9 +136,50 @@ void game(char** map, resources* res, pacman* pacmiku, ghost* ghosts){
                 basic_ghost_mov(&ghosts[i], map);
             }
         }
-
-        // 2. Update positions
-        // 3. Drawing
+        if(key_selection == 1){
+            Rectangle menu_buttons[5];
+            for(int i = 0; i < 5; i++){
+                    menu_buttons[i].height = 80;
+                    menu_buttons[i].width = 480;
+                    menu_buttons[i].x = (WIDTH - menu_buttons[i].width)/2;
+                    menu_buttons[i].y = (menu_buttons[i].height)+ 140*i;
+            }
+            while (true)
+            {
+                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[0])){
+                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, res, pacmiku, ghosts);}
+                }
+                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[1])){
+                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
+                }
+                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[2])){
+                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
+                }
+                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[3])){
+                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){exit_game(pacmiku, &obj, ghosts);}
+                }
+                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[4])){
+                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
+                }
+                BeginDrawing();
+                    draw_stationary(map, &obj);
+                    draw_pacman(pacmiku);
+                    draw_ghost(ghosts);
+                    draw_score(score);
+                    draw_caption(ghosts, obj, res->vocaloid, life);
+                    DrawRectangle(0, 0, WIDTH, HEIGHT, (Color){0, 0, 0, 128});
+                    for(int i = 0; i < 5; i++){
+                        DrawTexture(res->menu_button, menu_buttons[i].x, menu_buttons[i].y, WHITE);
+                    }
+                    DrawTextEx(res->vocaloid,"NEW GAME", (Vector2) {menu_buttons[0].x + 120, menu_buttons[0].y + 14}, 56, 2, WHITE);
+                    DrawTextEx(res->vocaloid,"LOAD GAME", (Vector2) {menu_buttons[1].x + 120, menu_buttons[1].y + 14}, 56, 2, WHITE);
+                    DrawTextEx(res->vocaloid,"SAVE GAME", (Vector2) {menu_buttons[2].x + 120, menu_buttons[2].y + 14}, 56, 2, WHITE);
+                    DrawTextEx(res->vocaloid,"EXIT GAME", (Vector2) {menu_buttons[3].x + 120, menu_buttons[3].y + 14}, 56, 2, WHITE);
+                    DrawTextEx(res->vocaloid,"RETURN", (Vector2) {menu_buttons[4].x + 120, menu_buttons[4].y + 14}, 56, 2, WHITE);
+                    ClearBackground(BLACK);
+                EndDrawing();
+            }
+        }
         BeginDrawing();
             draw_stationary(map, &obj);
             draw_pacman(pacmiku);
@@ -151,6 +188,7 @@ void game(char** map, resources* res, pacman* pacmiku, ghost* ghosts){
             draw_caption(ghosts, obj, res->vocaloid, life);
             ClearBackground(BLACK);
         EndDrawing();
+        end:
     }
 
     unloadsprites(&obj);

@@ -81,3 +81,9 @@ void count_pellets(char** map, int* total_pellets){
     }
     
 }
+void exit_game(pacman* p, map_objects* obj, ghost* g){
+    unload_ghost_sprites(g);
+    unload_miku(p);
+    unloadsprites(obj);
+    CloseWindow;
+}
