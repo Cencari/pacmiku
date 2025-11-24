@@ -7,7 +7,7 @@
 typedef struct ghost{
     Vector2 position;
     Vector2 ini_pos;
-    Texture2D tex;
+    Texture2D tex[4];
     int key;
     bool hit_wall;
 }ghost;

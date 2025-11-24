@@ -46,17 +46,31 @@ void basic_ghost_mov(ghost* g, char* map){
 //funções de drawing
 void draw_ghost(ghost* g){
     for(int i = 0; i < 4; i++){
-        DrawTextureV(g[i].tex, (Vector2){g[i].position.x * 40, g[i].position.y * 40}, WHITE);
+        //DrawTextureV(g[i].tex, (Vector2){g[i].position.x * 40, g[i].position.y * 40}, WHITE);
     }
 }
 void load_ghosts(ghost* g){
-    g[0].tex = LoadTexture("sprites/red.png");
-    g[1].tex = LoadTexture("sprites/blue.png");
-    g[2].tex = LoadTexture("sprites/yellow.png");
-    g[3].tex = LoadTexture("sprites/green.png");
+    g[0].tex[0] = LoadTexture("teto/teto_d.png");
+    g[0].tex[1] = LoadTexture("teto/teto_s.png");
+    g[0].tex[2] = LoadTexture("teto/teto_a.png");
+    g[0].tex[3] = LoadTexture("teto/teto_w.png");
+    g[1].tex[0] = LoadTexture("rin/rin_d.png");
+    g[1].tex[1] = LoadTexture("rin/rin_s.png");
+    g[1].tex[2] = LoadTexture("rin/rin_a.png");
+    g[1].tex[3] = LoadTexture("rin/rin_w.png");
+    g[2].tex[0] = LoadTexture("gumi/gumi_d.png");
+    g[2].tex[1] = LoadTexture("gumi/gumi_s.png");
+    g[2].tex[2] = LoadTexture("gumi/gumi_a.png");
+    g[2].tex[3] = LoadTexture("gumi/gumi_w.png");
+    g[3].tex[0] = LoadTexture("ai/ai_d.png");
+    g[3].tex[1] = LoadTexture("ai/ai_s.png");
+    g[3].tex[2] = LoadTexture("ai/ai_a.png");
+    g[3].tex[3] = LoadTexture("ai/ai_w.png");
 }
 void unload_ghost_sprites(ghost* ghosts){
     for(int i = 0; i < 4; i++){
-        UnloadTexture(ghosts[i].tex);
+        for(int j = 0; j < 4; j++){
+            UnloadTexture(ghosts[i].tex[j]);
+    }
     }
 }

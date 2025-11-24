@@ -77,18 +77,18 @@ void draw_pacman(pacman *p){
     DrawTextureV(p->tex[p->key*2 + p->walking], (Vector2){p->position.x * 40, p->position.y * 40}, WHITE);
 }
 void load_miku(pacman* p){
-    p->tex[0] = LoadTexture("sprites/pacman/hatsune_d1.png");
-    p->tex[1] = LoadTexture("sprites/pacman/hatsune_d2.png");
-    p->tex[2] = LoadTexture("sprites/pacman/hatsune_s1.png");
-    p->tex[3] = LoadTexture("sprites/pacman/hatsune_s2.png");
-    p->tex[4] = LoadTexture("sprites/pacman/hatsune_a1.png");
-    p->tex[5] = LoadTexture("sprites/pacman/hatsune_a2.png");
-    p->tex[6] = LoadTexture("sprites/pacman/hatsune_w1.png");
-    p->tex[7] = LoadTexture("sprites/pacman/hatsune_w2.png");
-    p->tex_stop[0] = LoadTexture("sprites/pacman/hatsune_d_stop.png");
-    p->tex_stop[1] = LoadTexture("sprites/pacman/hatsune_s_stop.png");
-    p->tex_stop[2] = LoadTexture("sprites/pacman/hatsune_a_stop.png");
-    p->tex_stop[3] = LoadTexture("sprites/pacman/hatsune_w_stop.png");
+    p->tex[0] = LoadTexture("sprites/miku/hatsune_d1.png");
+    p->tex[1] = LoadTexture("sprites/miku/hatsune_d2.png");
+    p->tex[2] = LoadTexture("sprites/miku/hatsune_s1.png");
+    p->tex[3] = LoadTexture("sprites/miku/hatsune_s2.png");
+    p->tex[4] = LoadTexture("sprites/miku/hatsune_a1.png");
+    p->tex[5] = LoadTexture("sprites/miku/hatsune_a2.png");
+    p->tex[6] = LoadTexture("sprites/miku/hatsune_w1.png");
+    p->tex[7] = LoadTexture("sprites/miku/hatsune_w2.png");
+    p->tex_stop[0] = LoadTexture("sprites/miku/hatsune_d_stop.png");
+    p->tex_stop[1] = LoadTexture("sprites/miku/hatsune_s_stop.png");
+    p->tex_stop[2] = LoadTexture("sprites/miku/hatsune_a_stop.png");
+    p->tex_stop[3] = LoadTexture("sprites/miku/hatsune_w_stop.png");
 
 }
 void unload_miku(pacman* p){

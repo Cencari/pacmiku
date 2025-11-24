@@ -88,3 +88,4 @@ void exit_game(pacman* p, map_objects* obj, ghost* g){
     unloadsprites(obj);
     CloseWindow;
 }
+
