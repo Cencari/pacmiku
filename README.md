@@ -67,10 +67,15 @@ Abaixo, detalhamos as contribuições e funcionalidades que já estão prontas n
 * Menu de pause durante o jogo  
 * Menu  
 * Implementar as funções do caio na main  
-* botão do menu para escolher mapa  
-* fazer pixel art mais bonitinhas de vocaloids  
+* Sistema de adicionar pontuação  
+* Diminuir probabilidade de fantasmas irem para o mesmo bloco  
+* Sincronização dos frames de movimentação/logica de jogo e desenho
+* Implementar o modo invulneravel (Tanto a fulga do fantasma, quanto a invunerabiidade de miku)
+* Modificar save para suportar os niveis e o estado exato do jogo
 * achar audios e musicas; Adicionar esses audios e musicas no jogo  
-* embelezar todo esse lixo de jogo  
+* Revisar codigo para um padrão uniforme de desenvolvimento
+* Retocar os sprintes
+* fazer pixel art mais bonitinhas de vocaloids  
   
 ## Referencias  
   
