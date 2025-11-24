@@ -1,4 +1,5 @@
 #include <raylib.h>
+#include "load_map.h"
 #include "ghost.h"
 #include "time.h"
 

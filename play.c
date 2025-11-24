@@ -1,4 +1,5 @@
 #include "play.h"
+#include "load_map.h"
 #include <raylib.h>
 #include <stdio.h>
 

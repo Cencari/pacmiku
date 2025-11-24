@@ -1,4 +1,5 @@
 #include "pacman.h"
+#inlude "load_map.h"
 #include <raylib.h>
 
 void eat_pellet(pacman* p, char* map, int* score, int* total_pellets){
