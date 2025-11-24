@@ -21,7 +21,7 @@
 static int reduce_chance_to_go_back(unsigned int *restrict possibilities, int last_move);
 static int not_going_into_wall(unsigned int *restrict possibilities, size_t actual_x, size_t actual_y, const char *restrict map);
 static int chasing_pacman(unsigned int *restrict possibilities, size_t actual_x, size_t actual_y, const char *restrict map, unsigned int *restrict total_points);
-
+static int reduce_chance_to_go_ghosts(unsigned int *restrict possibilities, size_t actual_x, size_t actual_y, const char *restrict map);
 static int choosing_move(const unsigned int *restrict possibilities, unsigned int total_points, int *restrict next_move);
 int decision(float raw_actual_x, float raw_actual_y, const char *restrict map, int last_move, int *restrict next_move);
 
@@ -42,6 +42,9 @@ int decision(const float raw_actual_x, const float raw_actual_y, const char *res
     unsigned int possibilities[4] = {MAX_POINTS/4, MAX_POINTS/4, MAX_POINTS/4, MAX_POINTS/4};
 
     error_check = reduce_chance_to_go_back(possibilities, last_move);
+    if(error_check != 0){return error_check;}
+
+    error_check = reduce_chance_to_go_ghosts(possibilities, actual_x, actual_y, map);
     if(error_check != 0){return error_check;}
 
     error_check = not_going_into_wall(possibilities, actual_x, actual_y, map);
@@ -86,6 +89,25 @@ static int not_going_into_wall(unsigned int *restrict possibilities, size_t actu
     return 0;
 
 }
+
+
+static int reduce_chance_to_go_ghosts(unsigned int *restrict possibilities, size_t actual_x, size_t actual_y, const char *restrict map)
+{
+    if(possibilities == NULL) {return EINVAL;}
+    if(map == NULL) {return EINVAL;}
+    if(actual_x >= MAX_COLUMNS - 1 || actual_y >= MAX_ROWS - 1){return EINVAL;}
+    if(actual_x <= 0 || actual_y <= 0){return EINVAL;}
+
+
+    if(*(map + actual_y * MAX_COLUMNS + actual_x + 1) == 'F'){possibilities[RIGHT] = possibilities[RIGHT] / 2 + possibilities[RIGHT] % 2;}
+    if(*(map + (actual_y + 1) * MAX_COLUMNS + actual_x) == 'F'){possibilities[DOWN] = possibilities[DOWN] / 2 + possibilities[DOWN] % 2;}
+    if(*(map + actual_y * MAX_COLUMNS + actual_x - 1) == 'F'){possibilities[LEFT] = possibilities[LEFT] / 2 + possibilities[LEFT] % 2;}
+    if(*(map + (actual_y - 1) * MAX_COLUMNS + actual_x) == 'F'){possibilities[UP] = possibilities[UP] / 2 + possibilities[UP] % 2;}
+
+    return 0;
+
+}
+
 
 static int chasing_pacman(unsigned int *restrict possibilities, size_t actual_x, size_t actual_y, const char *restrict map, unsigned int *restrict total_points)
 {
