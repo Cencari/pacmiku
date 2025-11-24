@@ -3,6 +3,7 @@
 #include <raylib.h>
 #include <stdio.h>
 
+#define HATSUNE_PINK (Color) {252, 79, 184, 255}
 
 void loadsprites(map_objects* obj){
     //caso dê erro o programa continua mas o sprite virá vazio
@@ -86,6 +87,48 @@ void exit_game(pacman* p, map_objects* obj, ghost* g){
     unload_ghost_sprites(g);
     unload_miku(p);
     unloadsprites(obj);
-    CloseWindow;
+    CloseWindow();
+}
+int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, struct record_data* game_data){
+    Rectangle* menu_buttons;
+    menu_buttons = (Rectangle*)malloc (sizeof(Rectangle)*5);
+            for(int i = 0; i < 5; i++){
+                    menu_buttons[i].height = 80;
+                    menu_buttons[i].width = 480;
+                    menu_buttons[i].x = (WIDTH - menu_buttons[i].width)/2;
+                    menu_buttons[i].y = (menu_buttons[i].height)+ 140*i;
+            }
+    if(CheckCollisionPointRec(res->mousePoint, menu_buttons[0])){
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){free(menu_buttons);}
+        }
+    if(CheckCollisionPointRec(res->mousePoint, menu_buttons[1])){
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){free(menu_buttons);}
+    }
+    if(CheckCollisionPointRec(res->mousePoint, menu_buttons[2])){
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){free(menu_buttons);}
+    }
+    if(CheckCollisionPointRec(res->mousePoint, menu_buttons[3])){
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){exit_game(pacmiku, obj, ghost_entity);free(menu_buttons);}
+    }
+    if(CheckCollisionPointRec(res->mousePoint, menu_buttons[4])){
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){free(menu_buttons);}
+    }
+    BeginDrawing();
+        ClearBackground(BLACK);
+        draw_stationary(map, obj);
+        draw_pacman(pacmiku);
+        draw_ghost(ghost_entity);
+        draw_score(game_data->max_score);
+        draw_caption(ghost_entity, *obj, res->vocaloid, game_data->life_count);
+        DrawRectangle(0, 0, WIDTH, HEIGHT, (Color){0, 0, 0, 128});
+        for(int i = 0; i < 5; i++){
+            DrawTexture(res->menu_button, menu_buttons[i].x, menu_buttons[i].y, WHITE);
+        }
+        DrawTextEx(res->vocaloid,"NEW GAME", (Vector2) {menu_buttons[0].x + 120, menu_buttons[0].y + 14}, 56, 2, HATSUNE_PINK);
+        DrawTextEx(res->vocaloid,"LOAD GAME", (Vector2) {menu_buttons[1].x + 120, menu_buttons[1].y + 14}, 56, 2, HATSUNE_PINK);
+        DrawTextEx(res->vocaloid,"SAVE GAME", (Vector2) {menu_buttons[2].x + 120, menu_buttons[2].y + 14}, 56, 2, HATSUNE_PINK);
+        DrawTextEx(res->vocaloid,"EXIT GAME", (Vector2) {menu_buttons[3].x + 120, menu_buttons[3].y + 14}, 56, 2, HATSUNE_PINK);
+        DrawTextEx(res->vocaloid,"RETURN", (Vector2) {menu_buttons[4].x + 120, menu_buttons[4].y + 14}, 56, 2, HATSUNE_PINK);
+    EndDrawing();
 }
 

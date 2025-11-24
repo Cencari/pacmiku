@@ -22,6 +22,8 @@ struct record_data
 
     unsigned int max_score;
     unsigned int mean_score;
+
+    short unsigned int life_count;
 };
 
 struct record_node
