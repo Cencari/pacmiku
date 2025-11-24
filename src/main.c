@@ -114,7 +114,7 @@ void game(char* map, resources* res, pacman* pacmiku, ghost* ghosts, map_objects
             if(pacmiku->hit_wall == false) user_key(pacmiku, map);
             eat_pellet(pacmiku, map, &score, &total_pellets);
             for(int i = 0; i < 4; i++){
-                basic_ghost_mov(&ghosts[i], map);
+                ghost_mov(&ghosts[i], map);
             }
         }
         if(key_selection == 1){
