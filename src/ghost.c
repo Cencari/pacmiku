@@ -100,8 +100,8 @@ void draw_ghost(ghost* g){
 int decision(const float raw_actual_x, const float raw_actual_y, const char *restrict map, const int last_move, int *restrict next_move)
 {
     if(last_move < 0 || last_move > 4) {return EINVAL;}
-    if (raw_actual_x <= 0 || raw_actual_y <= 0) {return EINVAL;}
-    if(raw_actual_x >= MAX_COLUMNS - 1 || raw_actual_y >= MAX_ROWS - 1){return EINVAL;}
+    if ((size_t) raw_actual_x <= 0 || (size_t) raw_actual_y <= 0) {return EINVAL;}
+    if((size_t) raw_actual_x >= MAX_COLUMNS - 1 || (size_t) raw_actual_y >= MAX_ROWS - 1) {return EINVAL;}
     if (map == NULL) {return EINVAL;}
 
     int error_check = 0;
