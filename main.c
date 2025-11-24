@@ -27,13 +27,6 @@ int main(void){
     
     load_map("mapas/mapa1.txt", &map);
     
-    *( map + (1) * MAX_COLUMNS + (1)) = 'P';
-    *( map + (1) * MAX_COLUMNS ) = 'T';
-    *( map + (39) * MAX_COLUMNS + (1)) = 'T';
-    *( map + (1) * MAX_COLUMNS + (18)) = 'F';
-    *( map + (2) * MAX_COLUMNS + (18)) = 'F';
-    *( map + (3) * MAX_COLUMNS + (18)) = 'F';
-    *( map + (4) * MAX_COLUMNS + (18)) = 'F';
 
 
     //abre a janela do jogo
@@ -47,7 +40,7 @@ int main(void){
     load_miku(&pacmiku);
     load_ghosts(ghosts);
     res.menu_button = LoadTexture("sprites/menu_button1.png");
-
+    res.vocaloid = LoadFontEx("resources/VOC-RE.ttf", 52, 0, 0);
     SetTargetFPS(60);
 
     while (!WindowShouldClose()) //todo o programa roda aqui
@@ -78,6 +71,7 @@ int main(void){
         if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
     }
     BeginDrawing();
+        ClearBackground(BLACK);
         for(int i = 0; i < 4; i++){
             DrawTexture(res.menu_button, menu_buttons[i].x, menu_buttons[i].y, WHITE);
         }
@@ -85,7 +79,6 @@ int main(void){
         DrawTextEx(res.vocaloid,"LOAD MAP", (Vector2) {menu_buttons[1].x + 120, menu_buttons[1].y + 14}, 56, 2, WHITE);
         DrawTextEx(res.vocaloid,"BEST SCORES", (Vector2) {menu_buttons[2].x + 60, menu_buttons[2].y + 14}, 56, 2, WHITE);
         DrawTextEx(res.vocaloid,"EXIT", (Vector2) {menu_buttons[3].x + 180, menu_buttons[3].y + 14}, 56, 2, WHITE);
-        ClearBackground(BLACK);
     EndDrawing();
     }
     
@@ -152,6 +145,7 @@ void game(char* map, resources* res, pacman* pacmiku, ghost* ghosts){
                     if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
                 }
                 BeginDrawing();
+                    ClearBackground(BLACK);
                     draw_stationary(map, &obj);
                     draw_pacman(pacmiku);
                     draw_ghost(ghosts);
@@ -166,17 +160,16 @@ void game(char* map, resources* res, pacman* pacmiku, ghost* ghosts){
                     DrawTextEx(res->vocaloid,"SAVE GAME", (Vector2) {menu_buttons[2].x + 120, menu_buttons[2].y + 14}, 56, 2, WHITE);
                     DrawTextEx(res->vocaloid,"EXIT GAME", (Vector2) {menu_buttons[3].x + 120, menu_buttons[3].y + 14}, 56, 2, WHITE);
                     DrawTextEx(res->vocaloid,"RETURN", (Vector2) {menu_buttons[4].x + 120, menu_buttons[4].y + 14}, 56, 2, WHITE);
-                    ClearBackground(BLACK);
                 EndDrawing();
             }
         }
         BeginDrawing();
+            ClearBackground(BLACK);
             draw_stationary(map, &obj);
             draw_pacman(pacmiku);
             draw_ghost(ghosts);
             draw_score(score);
             draw_caption(ghosts, obj, res->vocaloid, life);
-            ClearBackground(BLACK);
         EndDrawing();
         end:
     }

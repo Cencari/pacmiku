@@ -1,20 +1,20 @@
 #include "pacman.h"
-#inlude "load_map.h"
+#include "load_map.h"
 #include <raylib.h>
 
 void eat_pellet(pacman* p, char* map, int* score, int* total_pellets){
     int x = p->position.x;
     int y = p->position.y;
-    switch (*( map + (x) * MAX_COLUMNS + (y)))
+    switch (*( map + (x) + MAX_COLUMNS * (y)))
     {
     case '.':
         *score += 10;
-        *( map + (x) * MAX_COLUMNS + (y)) = ' ';
+        *( map + (x) + MAX_COLUMNS * (y)) = ' ';
         (*total_pellets)--;
         break;
     case 'o':
         *score += 50;
-        *( map + (x) * MAX_COLUMNS + (y)) = ' ';
+        *( map + (x) + MAX_COLUMNS * (y)) = ' ';
         break;
     default:
         break;
@@ -24,15 +24,15 @@ void eat_pellet(pacman* p, char* map, int* score, int* total_pellets){
 void user_input(pacman* p, char* map){
     int x = p->position.x;
     int y = p->position.y;
-    if((IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) && *( map + (x + 1) * MAX_COLUMNS + (y)) != '#')  { p->key = 0; p->hit_wall = false; };
-    if((IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) && *( map + (x) * MAX_COLUMNS + (y + 1)) != '#')   { p->key = 1; p->hit_wall = false; };
-    if((IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) && *( map + (x - 1) * MAX_COLUMNS + (y)) != '#')   { p->key = 2; p->hit_wall = false; };
-    if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && *( map + (x) * MAX_COLUMNS + (y - 1)) != '#')     { p->key = 3; p->hit_wall = false; };
+    if((IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) && *( map + (x + 1) + MAX_COLUMNS * (y)) != '#')  { p->key = 0; p->hit_wall = false; };
+    if((IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) && *( map + (x) + MAX_COLUMNS * (y + 1)) != '#')   { p->key = 1; p->hit_wall = false; };
+    if((IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) && *( map + (x - 1) + MAX_COLUMNS * (y)) != '#')   { p->key = 2; p->hit_wall = false; };
+    if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && *( map + (x) + MAX_COLUMNS * (y - 1)) != '#')     { p->key = 3; p->hit_wall = false; };
 }
 void user_key(pacman* p, char* map){
     int x = p->position.x;
     int y = p->position.y;
-    if(*( map + (x) * MAX_COLUMNS + (y)) == 'T'){
+    if(*( map + (x) + MAX_COLUMNS * (y)) == 'T'){
         if(x == 39){
             p->position.x = 0;
         }
@@ -50,19 +50,19 @@ void user_key(pacman* p, char* map){
     switch (p->key)
     {
     case 0:
-        if(*( map + (x+1) * MAX_COLUMNS + (y)) == '#'){ p->hit_wall = true; break; }
+        if(*( map + (x+1) + MAX_COLUMNS * (y)) == '#'){ p->hit_wall = true; break; }
         p->position.x += 1;
         break;
     case 1:
-        if(*( map + (x) * MAX_COLUMNS + (y+1)) == '#'){ p->hit_wall = true; break; }
+        if(*( map + (x) + MAX_COLUMNS * (y+1)) == '#'){ p->hit_wall = true; break; }
         p->position.y += 1;
         break;
     case 2:
-        if(*( map + (x-1) * MAX_COLUMNS + (y)) == '#'){ p->hit_wall = true; break; }
+        if(*( map + (x-1) + MAX_COLUMNS * (y)) == '#'){ p->hit_wall = true; break; }
         p->position.x -= 1;
         break;
     case 3:
-        if(*( map + (x) * MAX_COLUMNS + (y-1)) == '#'){ p->hit_wall = true; break; }
+        if(*( map + (x) + MAX_COLUMNS * (y-1)) == '#'){ p->hit_wall = true; break; }
         p->position.y -= 1;
         break;
     default:
