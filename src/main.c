@@ -14,13 +14,6 @@
 #define HEIGHT 840
 #define HATSUNE_PINK (Color) {252, 79, 184, 255}
 
-typedef struct resources
-{
-    Vector2 mousePoint;
-    Font vocaloid;
-    Texture2D menu_button;
-} resources;
-
 
 void game(char*, resources*, pacman* pacmiku, ghost* ghost_entity, map_objects* obj);
 int main(void){
@@ -86,6 +79,8 @@ int main(void){
     
     return 0;
 }
+
+
 
 void game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     struct record_data game_data;
