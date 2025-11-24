@@ -16,12 +16,12 @@ typedef struct map_objects{
 void loadsprites(map_objects* obj);
 void unloadsprites(map_objects* obj);
 
-void count_pellets(char** map, int* total_pellets);
+void count_pellets(char* map, int* total_pellets);
 
-void draw_stationary(char** map, map_objects* obj);
+void draw_stationary(char* map, map_objects* obj);
 void draw_score(int score);
 void draw_caption(ghost* g, map_objects obj, Font vocaloid, int life);
-void find_ini_pos(char** map, pacman* p, ghost* g);                 //encontra a posição inicial do pacman e fantasmas
+void find_ini_pos(char* map, pacman* p, ghost* g);                 //encontra a posição inicial do pacman e fantasmas
 
 void exit_game(pacman* p, map_objects* obj, ghost* g);
 #endif

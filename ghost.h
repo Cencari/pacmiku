@@ -12,7 +12,7 @@ typedef struct ghost{
     bool hit_wall;
 }ghost;
 
-void basic_ghost_mov(ghost* g, char** map);
+void basic_ghost_mov(ghost* g, char* map);
 
 void load_ghosts(ghost* ghosts);
 void draw_ghost(ghost* g);
