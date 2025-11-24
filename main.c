@@ -146,21 +146,6 @@ void game(char** map, resources* res, pacman* pacmiku, ghost* ghosts){
             }
             while (true)
             {
-                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[0])){
-                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, res, pacmiku, ghosts);}
-                }
-                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[1])){
-                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
-                }
-                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[2])){
-                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
-                }
-                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[3])){
-                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){exit_game(pacmiku, &obj, ghosts);}
-                }
-                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[4])){
-                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
-                }
                 BeginDrawing();
                     draw_stationary(map, &obj);
                     draw_pacman(pacmiku);
@@ -178,6 +163,21 @@ void game(char** map, resources* res, pacman* pacmiku, ghost* ghosts){
                     DrawTextEx(res->vocaloid,"RETURN", (Vector2) {menu_buttons[4].x + 120, menu_buttons[4].y + 14}, 56, 2, WHITE);
                     ClearBackground(BLACK);
                 EndDrawing();
+                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[0])){
+                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, res, pacmiku, ghosts);}
+                }
+                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[1])){
+                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
+                }
+                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[2])){
+                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
+                }
+                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[3])){
+                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){exit_game(pacmiku, &obj, ghosts);}
+                }
+                if(CheckCollisionPointRec(res->mousePoint, menu_buttons[4])){
+                    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break; key_selection = 0;}
+                }
             }
         }
         BeginDrawing();
