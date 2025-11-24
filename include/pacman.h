@@ -17,7 +17,7 @@ typedef struct pacman{
 //funções de movimento
 void user_input(pacman* p, char* map);
 void user_key(pacman* p, char* map);
-void eat_pellet(pacman* p, char* map, int* score, int* total_pellets);             //desaparece com os pellets
+void eat_pellet(pacman* p, char* map, unsigned int* score, int* total_pellets);             //desaparece com os pellets
 //funções sobre textura
 void draw_pacman(pacman *p);                           //desenha o pacman no mapa
 void load_miku(pacman* p);                                       //faz o load da textura na gpu
