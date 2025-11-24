@@ -70,16 +70,31 @@ void user_key(pacman* p, char** map){
 }
 //funções sobre a textura e desenho do pacman
 void draw_pacman(pacman *p){
-    DrawTextureV(p->tex[p->key], (Vector2){p->position.x * 40, p->position.y * 40}, WHITE);
+    if(p->hit_wall == true) {DrawTextureV(p->tex_stop[p->key], (Vector2){p->position.x * 40, p->position.y * 40}, WHITE); return;}
+    if(p->walking == 0) {p->walking = 1;}
+    else {p->walking = 0;}
+    DrawTextureV(p->tex[p->key*2 + p->walking], (Vector2){p->position.x * 40, p->position.y * 40}, WHITE);
 }
 void load_miku(pacman* p){
-    p->tex[0] = LoadTexture("sprites/pacman/pacman_d.png");
-    p->tex[1] = LoadTexture("sprites/pacman/pacman_s.png");
-    p->tex[2] = LoadTexture("sprites/pacman/pacman_a.png");
-    p->tex[3] = LoadTexture("sprites/pacman/pacman_w.png");
+    p->tex[0] = LoadTexture("sprites/pacman/hatsune_d1.png");
+    p->tex[1] = LoadTexture("sprites/pacman/hatsune_d2.png");
+    p->tex[2] = LoadTexture("sprites/pacman/hatsune_s1.png");
+    p->tex[3] = LoadTexture("sprites/pacman/hatsune_s2.png");
+    p->tex[4] = LoadTexture("sprites/pacman/hatsune_a1.png");
+    p->tex[5] = LoadTexture("sprites/pacman/hatsune_a2.png");
+    p->tex[6] = LoadTexture("sprites/pacman/hatsune_w1.png");
+    p->tex[7] = LoadTexture("sprites/pacman/hatsune_w2.png");
+    p->tex_stop[0] = LoadTexture("sprites/pacman/hatsune_d_stop.png");
+    p->tex_stop[1] = LoadTexture("sprites/pacman/hatsune_s_stop.png");
+    p->tex_stop[2] = LoadTexture("sprites/pacman/hatsune_a_stop.png");
+    p->tex_stop[3] = LoadTexture("sprites/pacman/hatsune_w_stop.png");
+
 }
 void unload_miku(pacman* p){
-    for(int i = 0; i < 4; i++){
+    for(int i = 0; i < 8; i++){
         UnloadTexture(p->tex[i]);
+    }
+    for(int i = 0; i < 4; i++){
+        UnloadTexture(p->tex_stop[i]);
     }
 }

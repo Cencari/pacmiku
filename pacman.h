@@ -7,9 +7,11 @@
 typedef struct pacman{
     Vector2 position;
     Vector2 ini_pos;
-    Texture2D tex[4];
+    Texture2D tex[8];
+    Texture2D tex_stop[4];
     bool hit_wall;
     int key;
+    bool walking;
 }pacman;
 
 //funções de movimento
