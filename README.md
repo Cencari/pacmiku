@@ -35,7 +35,11 @@ Abaixo, detalhamos as contribuições e funcionalidades que já estão prontas n
 		* MAX_ROWS (20) / MAX_COLUMNS (40): Define as dimensões fixas esperadas para a matriz do mapa a ser carregada.  
 		* EFILEFORM (144): Código de erro customizado para identificar formatação inválida dentro do arquivo de mapa.  
 * Movimentação dos Ghosts:
-	* `SOON TO BE`
+	* Documentação: Commit d2b57ae  
+		* Funcoes implementadas:  
+			* decision(raw_actual_x, raw_actual_y, map, last_move, next_move)
+		* Macros implementadas:  
+			* RIGHT (0), DOWN (1), LEFT (2), UP (3): Constantes para as direções do movimento.
 ### Cláudio:  
   
 * Movimentação e desenho do pacman
