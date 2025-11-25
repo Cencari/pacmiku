@@ -425,7 +425,7 @@ int create_record(RECORD **restrict record, const char *restrict player_name)
     return 0;
 }
 
-static int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists)
+int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists)
 {
     if(player_name == NULL) {return EINVAL;}
     if(exists == NULL) {return EINVAL;}
@@ -483,4 +483,35 @@ int update_save(const char *restrict filename, SAVE *restrict save_data, RECORD 
     }
 
     return 0;
+}
+
+int retrive_data(SAVE *restrict save_data, const char *restrict player_name, RECORD *restrict record)
+{
+    if(save_data == NULL) {return EINVAL;}
+    if(save_data->list == NULL) {return EINVAL;}
+    if(player_name == NULL) {return EINVAL;}
+    if(record == NULL) {return EINVAL;}
+
+    int error_check = 0;
+    bool exist = false;
+
+    error_check = name_exist(save_data->list->head, player_name, &exist);
+    if(error_check != 0) {return error_check;}
+
+    if(!exist) 
+    {
+        memset(record, 0, sizeof(RECORD));
+        return 0;
+    }
+
+    for(RECORD_NODE *tmp = save_data->list->head; tmp != NULL; tmp = tmp->next)
+    {
+        if(strcmp(tmp->record->player_name, player_name) == 0)
+        {
+            *record = *tmp->record;
+            return 0;
+        }
+    }
+
+    return EINVAL;
 }

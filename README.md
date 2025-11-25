@@ -72,6 +72,7 @@ Abaixo, detalhamos as contribuições e funcionalidades que já estão prontas n
 * Implementar o modo invulneravel (Tanto a fulga do fantasma, quanto a invunerabiidade de miku)
 * Modificar save para suportar os niveis e o estado exato do jogo
 * achar audios e musicas; Adicionar esses audios e musicas no jogo
+* Revisar save_game.c (retrive_data)
 
 ### Se der tempo:  
 
