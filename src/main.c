@@ -8,28 +8,18 @@
 #include "pacman.h"
 #include "ghost.h"
 #include "save_game.h"
+#include "struct.h"
 
-//definições
-#define WIDTH 1600
-#define HEIGHT 840
-#define HATSUNE_PINK (Color) {252, 79, 184, 255}
-
-
-void game(char*, resources*, pacman* pacmiku, ghost* ghost_entity, map_objects* obj);
 int main(void){
-    char* map;                 //matriz de ponteiros do mapa
-    
-    load_map("mapas/mapa1.txt", &map);
-    
-
-
     //abre a janela do jogo
-    InitWindow(WIDTH, HEIGHT, "pacmiku");
+    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "pacmiku");
 
     resources res;
     pacman pacmiku;
     ghost ghost_entity[4];
     map_objects obj;
+    char* map;
+    bool selected_map;
 
     load_miku(&pacmiku);
     load_ghosts(ghost_entity);
@@ -46,20 +36,35 @@ int main(void){
     for(int i = 0; i < 4; i++){
         menu_buttons[i].height = 80;
         menu_buttons[i].width = 480;
-        menu_buttons[i].x = (WIDTH - menu_buttons[i].width)/2;
-        menu_buttons[i].y = (float) ((HEIGHT - (int) menu_buttons[i].height - 280)/2 + 140*i);
+        menu_buttons[i].x = (WINDOW_WIDTH - menu_buttons[i].width)/2;
+        menu_buttons[i].y = (float) ((WINDOW_HEIGHT - (int) menu_buttons[i].height- 280)/2 + 140*i);
     }
     if(CheckCollisionPointRec(res.mousePoint, menu_buttons[0])){
-        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){game(map, &res, &pacmiku, ghost_entity, &obj);}
+        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+            if(selected_map){
+                game_while(map, &res, &pacmiku, ghost_entity, &obj);
+            }
+            else {
+                load_map(map_file, &map);
+                game_while(map, &res, &pacmiku, ghost_entity, &obj);
+            }
+        }
     }
     if(CheckCollisionPointRec(res.mousePoint, menu_buttons[1])){
-        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
+        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+            load_map(map_file, &map);
+            selected_map = true;
+        }
     }
     if(CheckCollisionPointRec(res.mousePoint, menu_buttons[2])){
-        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
+        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+            break;
+        }
     }
     if(CheckCollisionPointRec(res.mousePoint, menu_buttons[3])){
-        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){break;}
+        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+            exit_game(&pacmiku, &obj, ghost_entity);
+        }
     }
     BeginDrawing();
         ClearBackground(BLACK);
@@ -78,44 +83,5 @@ int main(void){
     exit_game(&pacmiku, &obj, ghost_entity);
     
     return 0;
-}
-
-
-
-void game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
-    struct record_data game_data;
-    game_data.life_count = 3;
-    pacmiku->key = 0;                //buffer que guarda a tecla do usuario
-    pacmiku->hit_wall = true;        //booleano que sinaliza se o pacman bateu em uma parede
-    int total_pellets = 0;          //total de pellets do mapa
-
-    int key_selection = 0;
-
-    find_ini_pos(map, pacmiku, ghost_entity);
-    count_pellets(map, &total_pellets);
-    
-    while(!WindowShouldClose()){
-        // 1. eventos
-        if(GetKeyPressed() == KEY_TAB) {key_selection = 1;}
-        if(key_selection != KEY_TAB){
-            user_input(pacmiku, map);
-            if(pacmiku->hit_wall == false) user_key(pacmiku, map);
-            eat_pellet(pacmiku, map, &game_data.max_score, &total_pellets);
-            for(int i = 0; i < 4; i++){
-                ghost_mov(&ghost_entity[i], map);
-            }
-        }
-        if(key_selection == 1){
-                menu_pause(res, map, pacmiku, ghost_entity, obj, &game_data);
-        }
-        BeginDrawing();
-            ClearBackground(BLACK);
-            draw_stationary(map, obj);
-            draw_pacman(pacmiku);
-            draw_ghost(ghost_entity);
-            draw_score(game_data.max_score);
-            draw_caption(*obj, res->vocaloid, game_data.life_count);
-        EndDrawing();
-    }
 }
 

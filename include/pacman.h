@@ -2,17 +2,7 @@
 #define PACMAN_H
 #include <raylib.h>
 #include "load_map.h"
-
-
-typedef struct pacman{
-    Vector2 position;
-    Vector2 ini_pos;
-    Texture2D tex[8];
-    Texture2D tex_stop[4];
-    bool hit_wall;
-    int key;
-    bool walking;
-}pacman;
+#include "struct.h"
 
 //funções de movimento
 void user_input(pacman* p, char* map);

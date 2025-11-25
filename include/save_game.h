@@ -57,3 +57,5 @@ int unload_save_game(const char *restrict filename, SAVE **restrict save_data);
 int update_save(const char *restrict filename, SAVE *restrict save_data, RECORD update);
 
 #endif
+#undef WIDTH
+#undef HEIGHT
