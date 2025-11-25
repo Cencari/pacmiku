@@ -2,7 +2,7 @@
 #define PACMAN_H
 #include <raylib.h>
 #include "load_map.h"
-#include "struct.h"
+#include "defines.h"
 
 //funções de movimento
 void user_input(pacman* p, char* map);

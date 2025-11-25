@@ -14,7 +14,7 @@
 
 #include "error_codes.h"
 #include "load_map.h"
-#include "struct.h"
+#include "defines.h"
 
 
 #define RIGHT 0

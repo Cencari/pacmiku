@@ -8,7 +8,7 @@
 #include "pacman.h"
 #include "ghost.h"
 #include "save_game.h"
-#include "struct.h"
+#include "defines.h"
 
 int main(void){
     //abre a janela do jogo
@@ -44,7 +44,7 @@ int main(void){
             if(selected_map){
                 game_while(map, &res, &pacmiku, ghost_entity, &obj);
             }
-            else {
+                else{
                 load_map(map_file, &map);
                 game_while(map, &res, &pacmiku, ghost_entity, &obj);
             }
@@ -52,6 +52,9 @@ int main(void){
     }
     if(CheckCollisionPointRec(res.mousePoint, menu_buttons[1])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+            if(selected_map == true){
+                unload_map(&map);
+            }
             load_map(map_file, &map);
             selected_map = true;
         }

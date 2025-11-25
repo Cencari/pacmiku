@@ -3,7 +3,9 @@
 #include <raylib.h>
 #include <stdio.h>
 #include "error_codes.h"
-#include "struct.h"
+#include "defines.h"
+
+static void count_pellets(char* map, int* total_pellets);
 
 void loadsprites(map_objects* obj){
     //caso dê erro o programa continua mas o sprite virá vazio
@@ -76,7 +78,7 @@ int find_ini_pos(char* map, pacman* p, ghost* g){
     }
     if(num == 0 || num1 == 0) {error_print(EFILEFORM); return EFILEFORM;}
 }
-void count_pellets(char* map, int* total_pellets){
+static void count_pellets(char* map, int* total_pellets){
     for (int i = 0; i < MAX_ROWS; i++)
     {
         for (int j = 0; j < MAX_COLUMNS; j++)
@@ -94,7 +96,7 @@ void exit_game(pacman* p, map_objects* obj, ghost* g){
     CloseWindow();
     exit(1);
 }
-int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, char life, unsigned int score){
+static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score){
     Rectangle* menu_buttons;
     res->mousePoint = GetMousePosition();
     menu_buttons = (Rectangle*) malloc(sizeof(Rectangle)*5);
@@ -173,7 +175,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     pacmiku->hit_wall = true;        //booleano que sinaliza se o pacman bateu em uma parede
     int total_pellets = 0;          //total de pellets do mapa
     unsigned int score = 0;
-    char life = 3;
+    unsigned char life = 3;
 
     if(find_ini_pos(map, pacmiku, ghost_entity) == EFILEFORM){
         return EFILEFORM;
@@ -217,9 +219,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     }
     return 0;
 }
-int best_score(){
 
-}
 void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     int num = 0;
     while (num == 0)
