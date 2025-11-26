@@ -11,8 +11,8 @@ static void draw_stationary(char* map, map_objects* obj);
 static void draw_score(unsigned int score);
 static void draw_caption(map_objects obj, Font vocaloid, unsigned char life);
 static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score);
-static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, unsigned char life, char* map);
-static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life);
+static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, unsigned char life, char* map, ghost* ghost_entity);
+static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life, ghost* ghost_entity);
 
 void loadsprites(map_objects* obj){
     //caso dê erro o programa continua mas o sprite virá vazio
@@ -155,7 +155,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             }
         }
         BeginDrawing();
-            draw_game(pacmiku, obj, res, map, score, life);
+            draw_game(pacmiku, obj, res, map, score, life, ghost_entity);
         EndDrawing();
     }
     exit_game(pacmiku, obj, ghost_entity);
@@ -187,13 +187,13 @@ static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_e
         }
         
     while(true){
-        if(CheckCollisionPointRec(GetMousePosition(), menu_button[0]) || GetKeyPressed() == KEY_N){
+        if(CheckCollisionPointRec(GetMousePosition(), menu_button[0])){
             selected = 0;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 return 0;
             }
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[1]) || GetKeyPressed() == KEY_C){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[1])){
             selected = 1;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 SAVE* save_data;
@@ -202,7 +202,7 @@ static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_e
                 return 1;
             }
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[2]) || GetKeyPressed() == KEY_S){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[2])){
             selected = 2;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 /*
@@ -216,15 +216,15 @@ static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_e
                 //to do
             }
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[3]) || GetKeyPressed() == KEY_Q){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[3])){
             selected = 3;
-            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || GetKeyPressed() == KEY_Q){
                 unload_map(&map);
                 exit_game(pacmiku, obj, ghost_entity);
             }
             //to do
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[4]) || GetKeyPressed() == KEY_V){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[4])){
             selected = 4;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
             //to do
@@ -234,7 +234,7 @@ static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_e
         else {
             selected = 5;
         }
-        draw_menu_pause(selected, menu_button, res, pacmiku, obj, score, life, map);
+        draw_menu_pause(selected, menu_button, res, pacmiku, obj, score, life, map, ghost_entity);
     }
     return 0;
 }
@@ -243,10 +243,10 @@ static int game_win(){
     return 0;
 }
 
-static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, unsigned char life, char* map){
+static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, unsigned char life, char* map, ghost* ghost_entity){
     BeginDrawing();
             ClearBackground(BLACK);
-            draw_game(pacmiku, obj, res, map, score, life);
+            draw_game(pacmiku, obj, res, map, score, life, ghost_entity);
             DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 128});
             for(int i = 0; i < 5; i++){
                 if(i == selected) continue;
@@ -263,7 +263,7 @@ static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, reso
     EndDrawing();
 }
 
-static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life){
+static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life, ghost* ghost_entity){
     ClearBackground(BLACK);
     draw_stationary(map, obj);
     draw_pacman(pacmiku);
