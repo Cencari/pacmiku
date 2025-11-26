@@ -10,7 +10,6 @@ static int find_ini_pos(char* map, pacman* p, ghost* g);
 static void draw_stationary(char* map, map_objects* obj);
 static void draw_score(unsigned int score);
 static void draw_caption(map_objects obj, Font vocaloid, unsigned char life);
-static void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj);
 
 void loadsprites(map_objects* obj){
     //caso dê erro o programa continua mas o sprite virá vazio
@@ -165,7 +164,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     return 0;
 }
 
-static void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
+void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     int num = 0;
     while (num == 0)
     {
