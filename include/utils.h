@@ -2,6 +2,6 @@
 #define UTIL_H
 
 
-int log(const int error_code, const char* message);
+int log_error(const int error_code, const char* message);
 
 #endif

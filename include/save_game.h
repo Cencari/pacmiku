@@ -55,7 +55,6 @@ typedef struct save SAVE; //Contem um ponteiro para um RECORD_LIST e o numero de
 int load_save_game(char *restrict filename, SAVE **restrict save_data);
 int unload_save_game(const char *restrict filename, SAVE **restrict save_data);
 int update_save(const char *restrict filename, SAVE *restrict save_data, RECORD update);
-int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists);
 int retrive_data(SAVE *restrict save_data, const char *restrict player_name, RECORD *restrict record);
 
 #endif

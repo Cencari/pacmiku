@@ -14,11 +14,11 @@ static int open_append_file(const char *restrict filename, FILE** file)
     if(file == NULL) {return EINVAL;}
 
     *file = fopen(filename, "a");
-    if(*file == NULL) {return EACESS;}
+    if(*file == NULL) {return EACCES;}
     return 0;
 }
 
-int log(const int error_code, const char* message)
+int log_error(const int error_code, const char* message)
 {
     FILE *file = NULL;
 

@@ -1,4 +1,6 @@
 /pacmiku
 .*
-
 !.gitignore
+MakefileLocal
+obj/
+test.c
