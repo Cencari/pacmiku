@@ -249,3 +249,7 @@ static int menu_pause(resources* res, pacman* pacmiku, ghost* ghost_entity, map_
     }
     return 0;
 }
+
+static int game_win(){
+    return 0;
+}

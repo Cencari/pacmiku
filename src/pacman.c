@@ -78,7 +78,7 @@ void draw_pacman(pacman *p){
     DrawTextureV(p->tex[p->key*2 + p->walking], (Vector2){p->position.x * 40, p->position.y * 40}, WHITE);
 }
 
-void load_miku(pacman* p){
+int load_miku(pacman* p){
     p->tex[0] = LoadTexture("sprites/miku/hatsune_d1.png");
     p->tex[1] = LoadTexture("sprites/miku/hatsune_d2.png");
     p->tex[2] = LoadTexture("sprites/miku/hatsune_s1.png");
@@ -91,6 +91,16 @@ void load_miku(pacman* p){
     p->tex_stop[1] = LoadTexture("sprites/miku/hatsune_s_stop.png");
     p->tex_stop[2] = LoadTexture("sprites/miku/hatsune_a_stop.png");
     p->tex_stop[3] = LoadTexture("sprites/miku/hatsune_w_stop.png");
+    for(int i = 0; i < 8; i++){
+        if(p->tex[i].id == 0){
+            return EFILEFORM;
+        }
+    }
+    for(int i = 0; i < 4; i++){
+        if(p->tex_stop[i].id == 0){
+            return EFILEFORM;
+        }
+    }
 }
 
 void unload_miku(pacman* p){

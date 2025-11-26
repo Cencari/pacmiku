@@ -41,6 +41,7 @@ int main(void){
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[0])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+            
             if(selected_map){
                 game_while(map, &res, &pacmiku, ghost_entity, &obj);
             }
