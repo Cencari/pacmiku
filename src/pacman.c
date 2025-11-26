@@ -101,6 +101,7 @@ int load_miku(pacman* p){
             return EFILEFORM;
         }
     }
+    return 0;
 }
 
 void unload_miku(pacman* p){
