@@ -77,6 +77,7 @@ int find_ini_pos(char* map, pacman* p, ghost* g){
         }
     }
     if(num == 0 || num1 == 0) {error_print(EFILEFORM); return EFILEFORM;}
+    return 0;
 }
 static void count_pellets(char* map, int* total_pellets){
     for (int i = 0; i < MAX_ROWS; i++)
@@ -100,7 +101,7 @@ static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_e
     Rectangle* menu_buttons;
     res->mousePoint = GetMousePosition();
     menu_buttons = (Rectangle*) malloc(sizeof(Rectangle)*5);
-    unsigned char selected = 0;
+    //unsigned char selected = 0;
     if(menu_buttons == NULL){
         error_print(ENOMEM);
         return ENOMEM;
