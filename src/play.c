@@ -5,7 +5,7 @@
 #include "error_codes.h"
 #include "defines.h"
 
-static unsigned short count_pellets(char* map, int* total_pellets);
+static unsigned short count_pellets(char* map, unsigned short* total_pellets);
 static int find_ini_pos(char* map, pacman* p, ghost* g);
 static void draw_stationary(char* map, map_objects* obj);
 static void draw_score(unsigned int score);
@@ -88,7 +88,7 @@ static int find_ini_pos(char* map, pacman* p, ghost* g){
     return 0;
 }
 
-static unsigned short count_pellets(char* map, int* total_pellets){
+static unsigned short count_pellets(char* map, unsigned short* total_pellets){
     for (int i = 0; i < MAX_ROWS; i++)
     {
         for (int j = 0; j < MAX_COLUMNS; j++)
