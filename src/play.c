@@ -114,13 +114,13 @@ static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_e
         }
     while(true){
         if(CheckCollisionPointRec(res->mousePoint, menu_buttons[0])){
-            selected = 5;
+            //selected = 5;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 return 0;
             }
         }
         else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[1])){
-            selected = 1;
+            //selected = 1;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 SAVE* save_data;
                 load_save_game(save_file, &save_data);
@@ -129,7 +129,7 @@ static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_e
             }
         }
         else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[2])){
-            selected = 2;
+            //selected = 2;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 RECORD game_data;
                 game_data.life_count = life;
@@ -140,15 +140,15 @@ static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_e
             }
         }
         else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[3])){
-            selected = 3;
+            //selected = 3;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){exit_game(pacmiku, obj, ghost_entity);}
         }
         else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[4])){
-            selected = 4;
+            //selected = 4;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){return 4;}
         }
         else {
-            selected = 5;
+            //selected = 5;
         }
         BeginDrawing();
             ClearBackground(BLACK);
