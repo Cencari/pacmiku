@@ -91,7 +91,6 @@ void load_miku(pacman* p){
     p->tex_stop[1] = LoadTexture("sprites/miku/hatsune_s_stop.png");
     p->tex_stop[2] = LoadTexture("sprites/miku/hatsune_a_stop.png");
     p->tex_stop[3] = LoadTexture("sprites/miku/hatsune_w_stop.png");
-
 }
 
 void unload_miku(pacman* p){

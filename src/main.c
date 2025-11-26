@@ -20,7 +20,7 @@ int main(void){
     ghost ghost_entity[4];
     map_objects obj;
     char* map;
-    bool selected_map;
+    bool selected_map = false;
 
     load_miku(&pacmiku);
     load_ghosts(ghost_entity);
@@ -61,7 +61,7 @@ int main(void){
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[2])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-            best_score();
+            //best_score();
             break;
         }
     }
