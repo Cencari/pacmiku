@@ -10,7 +10,9 @@ static int find_ini_pos(char* map, pacman* p, ghost* g);
 static void draw_stationary(char* map, map_objects* obj);
 static void draw_score(unsigned int score);
 static void draw_caption(map_objects obj, Font vocaloid, unsigned char life);
-static int menu_pause(resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score);
+static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score);
+static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, unsigned char life, char* map);
+static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life);
 
 void loadsprites(map_objects* obj){
     //caso dê erro o programa continua mas o sprite virá vazio
@@ -118,7 +120,8 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     unsigned short int total_pellets = 0;           //total de pellets do mapa
     unsigned int score = 0;
     unsigned char life = 3;
-    
+    unsigned time_frame = 0;
+
     if(find_ini_pos(map, pacmiku, ghost_entity) == EFILEFORM){
         return EFILEFORM;
     }
@@ -134,7 +137,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             ghost_mov(&ghost_entity[i], map);
         }
         if(GetKeyPressed() == KEY_TAB){
-            switch (menu_pause(res, pacmiku, ghost_entity, obj, life, score))
+            switch (menu_pause(map, res, pacmiku, ghost_entity, obj, life, score))
             {
             case 0:
                 return 1;
@@ -152,12 +155,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             }
         }
         BeginDrawing();
-            ClearBackground(BLACK);
-            draw_stationary(map, obj);
-            draw_pacman(pacmiku);
-            // draw_ghost(ghost_entity);
-            draw_score(score);
-            draw_caption(*obj, res->vocaloid, life);
+            draw_game(pacmiku, obj, res, map, score, life);
         EndDrawing();
     }
     exit_game(pacmiku, obj, ghost_entity);
@@ -169,31 +167,33 @@ void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity,
     while (num == 0)
     {
         num = game(map, res, pacmiku, ghost_entity, obj);
+        unload_map(&map);
+        load_map("mapas/mapa1.txt",&map);
     }
     if(num == EFILEFORM){
         //to do
     }
 }
 
-static int menu_pause(resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score){
-    Rectangle menu_buttons[5];
+static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score){
+    Rectangle menu_button[5];
     unsigned char selected = 5;
 
         for(int i = 0; i < 5; i++){
-            menu_buttons[i].height = 80;
-            menu_buttons->width = 480;
-            menu_buttons->x = (WINDOW_WIDTH - menu_buttons[i].width/2);
-            menu_buttons->y = (float) ((int) menu_buttons[i].height + 140*i);
+            menu_button[i].height = 80;
+            menu_button[i].width = 480;
+            menu_button[i].x = (WINDOW_WIDTH - menu_button[i].width)/2;
+            menu_button[i].y = (float) ((int) (WINDOW_HEIGHT - menu_button[i].height)/5 * i);
         }
         
     while(true){
-        if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[0])){
+        if(CheckCollisionPointRec(GetMousePosition(), menu_button[0]) || GetKeyPressed() == KEY_N){
             selected = 0;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 return 0;
             }
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[1])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[1]) || GetKeyPressed() == KEY_C){
             selected = 1;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 SAVE* save_data;
@@ -202,7 +202,7 @@ static int menu_pause(resources* res, pacman* pacmiku, ghost* ghost_entity, map_
                 return 1;
             }
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[2])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[2]) || GetKeyPressed() == KEY_S){
             selected = 2;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 /*
@@ -216,12 +216,15 @@ static int menu_pause(resources* res, pacman* pacmiku, ghost* ghost_entity, map_
                 //to do
             }
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[3])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[3]) || GetKeyPressed() == KEY_Q){
             selected = 3;
-            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){exit_game(pacmiku, obj, ghost_entity);}
+            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                unload_map(&map);
+                exit_game(pacmiku, obj, ghost_entity);
+            }
             //to do
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[4])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[4]) || GetKeyPressed() == KEY_V){
             selected = 4;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
             //to do
@@ -231,24 +234,40 @@ static int menu_pause(resources* res, pacman* pacmiku, ghost* ghost_entity, map_
         else {
             selected = 5;
         }
-        BeginDrawing();
-            DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 128});
-            for(int i = 0; i < 5; i++){
-                DrawTextureV(res->menu_button, (Vector2) {menu_buttons[i].x, menu_buttons[i].y}, WHITE);
-            }
-            DrawTextEx(res->vocaloid,"NEW GAME", (Vector2) {menu_buttons[0].x + 120, menu_buttons[0].y + 14}, 56, 2, HATSUNE_PINK);
-            DrawTextEx(res->vocaloid,"LOAD GAME", (Vector2) {menu_buttons[1].x + 120, menu_buttons[1].y + 14}, 56, 2, HATSUNE_PINK);
-            DrawTextEx(res->vocaloid,"SAVE GAME", (Vector2) {menu_buttons[2].x + 120, menu_buttons[2].y + 14}, 56, 2, HATSUNE_PINK);
-            DrawTextEx(res->vocaloid,"EXIT GAME", (Vector2) {menu_buttons[3].x + 120, menu_buttons[3].y + 14}, 56, 2, HATSUNE_PINK);
-            DrawTextEx(res->vocaloid,"RETURN", (Vector2) {menu_buttons[4].x + 120, menu_buttons[4].y + 14}, 56, 2, HATSUNE_PINK);
-            if(selected <=4){
-                DrawRectangle((int)menu_buttons[selected].x, (int)menu_buttons[selected].y, 400, 400, GOLD); //to do
-            }
-        EndDrawing();
+        draw_menu_pause(selected, menu_button, res, pacmiku, obj, score, life, map);
     }
     return 0;
 }
 
 static int game_win(){
     return 0;
+}
+
+static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, unsigned char life, char* map){
+    BeginDrawing();
+            ClearBackground(BLACK);
+            draw_game(pacmiku, obj, res, map, score, life);
+            DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 128});
+            for(int i = 0; i < 5; i++){
+                if(i == selected) continue;
+                DrawTextureV(res->menu_button, (Vector2) {menu_button[i].x, menu_button[i].y}, WHITE);
+            }
+            DrawTextEx(res->vocaloid,"NEW GAME", (Vector2) {menu_button[0].x + 120, menu_button[0].y + 14}, 56, 2, HATSUNE_PINK);
+            DrawTextEx(res->vocaloid,"LOAD GAME", (Vector2) {menu_button[1].x + 120, menu_button[1].y + 14}, 56, 2, HATSUNE_PINK);
+            DrawTextEx(res->vocaloid,"SAVE GAME", (Vector2) {menu_button[2].x + 120, menu_button[2].y + 14}, 56, 2, HATSUNE_PINK);
+            DrawTextEx(res->vocaloid,"EXIT GAME", (Vector2) {menu_button[3].x + 120, menu_button[3].y + 14}, 56, 2, HATSUNE_PINK);
+            DrawTextEx(res->vocaloid,"RETURN", (Vector2) {menu_button[4].x + 120, menu_button[4].y + 14}, 56, 2, HATSUNE_PINK);
+            if(selected <=4){
+                DrawTextureV(res->menu_button, (Vector2) {menu_button[selected].x, menu_button[selected].y}, GOLD); //to do
+            }
+    EndDrawing();
+}
+
+static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life){
+    ClearBackground(BLACK);
+    draw_stationary(map, obj);
+    draw_pacman(pacmiku);
+    // draw_ghost(ghost_entity);
+    draw_score(score);
+    draw_caption(*obj, res->vocaloid, life);
 }
