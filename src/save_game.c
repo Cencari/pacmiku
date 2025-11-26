@@ -41,7 +41,7 @@ static int name_exist(RECORD_NODE *head, const char *restrict player_name, bool 
 static int update_save_record(RECORD_LIST list, const char *restrict player_name, RECORD update);
 
 // Implementacao das Funcoes para load do save para memoria
-int load_save_game(char *restrict filename, SAVE **restrict save_data)
+int load_save_game(const char *restrict filename, SAVE **restrict save_data)
 {
     int error_check = 0;
     FILE *save_file = NULL;

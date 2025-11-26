@@ -45,8 +45,8 @@ void draw_stationary(char* map, map_objects* obj){
     }
 }
 void draw_score(unsigned int score){
-    char str_score[6];
-    sprintf(str_score, "%d", score % 100000);
+    char str_score[12];
+    snprintf(str_score, sizeof(str_score), "%d", score % 100000);
     DrawText(str_score, 800, 800, 24, WHITE);
 }
 void draw_caption(map_objects obj, Font vocaloid, int life){

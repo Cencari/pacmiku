@@ -19,7 +19,7 @@ int check_filename(char *restrict filename);
 // Assinatura das funções internas
 
 
-static int open_file(char *filename, FILE** file); //Retorna 0 caso sucesso ou o codigo do erro. O endereço para receber o ponteiro para a stream deve vir em file
+static int open_file(const char *filename, FILE** file); //Retorna 0 caso sucesso ou o codigo do erro. O endereço para receber o ponteiro para a stream deve vir em file
 static int map_buffer_alloc(size_t rows, char ** restrict buffer, size_t columns); //Aloca memoria do buffer para o mapa
 static int read_file_to_buffer(FILE *file, size_t rows, char *restrict buffer, size_t columns); // Le o mapa do arquivo para o buffer
 static int map_buffer_dealloc(char **restrict buffer); //Desaloca memoria do mapa
