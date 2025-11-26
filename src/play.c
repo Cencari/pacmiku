@@ -86,6 +86,7 @@ static int find_ini_pos(char* map, pacman* p, ghost* g){
         }
     }
     if(num == 0 || num1 == 0) {error_print(EFILEFORM); return EFILEFORM;}
+    return 0;
 }
 
 static int count_pellets(char* map, int* total_pellets){
@@ -110,7 +111,80 @@ void exit_game(pacman* p, map_objects* obj, ghost* g){
     CloseWindow();
     exit(1);
 }
-
+static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score){
+    Rectangle* menu_buttons;
+    res->mousePoint = GetMousePosition();
+    menu_buttons = (Rectangle*) malloc(sizeof(Rectangle)*5);
+    //unsigned char selected = 0;
+    if(menu_buttons == NULL){
+        error_print(ENOMEM);
+        return ENOMEM;
+    }
+        for(int i = 0; i < 5; i++){
+            (menu_buttons+i)->height = 80;
+            (menu_buttons+i)->width = 480;
+            (menu_buttons+i)->x = (WINDOW_WIDTH - (menu_buttons+i)->width/2);
+            (menu_buttons+i)->y = (float) ((int) ((menu_buttons+i)->height) + 140*i);
+        }
+    while(true){
+        if(CheckCollisionPointRec(res->mousePoint, menu_buttons[0])){
+            //selected = 5;
+            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                return 0;
+            }
+        }
+        else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[1])){
+            //selected = 1;
+            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                SAVE* save_data;
+                load_save_game(save_file, &save_data);
+                
+                return 1;
+            }
+        }
+        else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[2])){
+            //selected = 2;
+            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                RECORD game_data;
+                game_data.life_count = life;
+                game_data.max_score = score;
+                SAVE* save_data;
+                update_save(save_file, save_data, game_data); 
+                unload_save_game(save_file, &save_data);
+            }
+        }
+        else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[3])){
+            //selected = 3;
+            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){exit_game(pacmiku, obj, ghost_entity);}
+        }
+        else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[4])){
+            //selected = 4;
+            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){return 4;}
+        }
+        else {
+            //selected = 5;
+        }
+        BeginDrawing();
+            ClearBackground(BLACK);
+            draw_stationary(map, obj);
+            draw_pacman(pacmiku);
+            draw_ghost(ghost_entity);
+            draw_score(score);
+            draw_caption(*obj, res->vocaloid, life);
+            DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 128});
+            for(int i = 0; i < 5; i++){
+                DrawTextureV(res->menu_button, (Vector2) {menu_buttons[i].x, menu_buttons[i].y}, WHITE);
+            }
+            DrawTextEx(res->vocaloid,"NEW GAME", (Vector2) {menu_buttons[0].x + 120, menu_buttons[0].y + 14}, 56, 2, HATSUNE_PINK);
+            DrawTextEx(res->vocaloid,"LOAD GAME", (Vector2) {menu_buttons[1].x + 120, menu_buttons[1].y + 14}, 56, 2, HATSUNE_PINK);
+            DrawTextEx(res->vocaloid,"SAVE GAME", (Vector2) {menu_buttons[2].x + 120, menu_buttons[2].y + 14}, 56, 2, HATSUNE_PINK);
+            DrawTextEx(res->vocaloid,"EXIT GAME", (Vector2) {menu_buttons[3].x + 120, menu_buttons[3].y + 14}, 56, 2, HATSUNE_PINK);
+            DrawTextEx(res->vocaloid,"RETURN", (Vector2) {menu_buttons[4].x + 120, menu_buttons[4].y + 14}, 56, 2, HATSUNE_PINK);
+        EndDrawing();
+    }
+    free(menu_buttons);
+    return 0;
+}
 int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     pacmiku->key = 0;                               //buffer que guarda a tecla do usuario
     pacmiku->hit_wall = true;                       //booleano que sinaliza se o pacman bateu em uma parede
