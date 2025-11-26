@@ -112,14 +112,13 @@ void exit_game(pacman* p, map_objects* obj, ghost* g){
     exit(1);
 }
 
-
 int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     pacmiku->key = 0;                               //buffer que guarda a tecla do usuario
     pacmiku->hit_wall = true;                       //booleano que sinaliza se o pacman bateu em uma parede
     unsigned short int total_pellets = 0;           //total de pellets do mapa
     unsigned int score = 0;
     unsigned char life = 3;
-
+    
     if(find_ini_pos(map, pacmiku, ghost_entity) == EFILEFORM){
         return EFILEFORM;
     }
@@ -138,7 +137,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             switch (menu_pause(res, pacmiku, ghost_entity, obj, life, score))
             {
             case 0:
-                return 0;
+                return 1;
                 break;
             case 1:
                 break;
@@ -156,13 +155,13 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             ClearBackground(BLACK);
             draw_stationary(map, obj);
             draw_pacman(pacmiku);
-            draw_ghost(ghost_entity);
+            // draw_ghost(ghost_entity);
             draw_score(score);
             draw_caption(*obj, res->vocaloid, life);
         EndDrawing();
     }
     exit_game(pacmiku, obj, ghost_entity);
-    return 0;
+    return 1;
 }
 
 void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
@@ -247,5 +246,9 @@ static int menu_pause(resources* res, pacman* pacmiku, ghost* ghost_entity, map_
             }
         EndDrawing();
     }
+    return 0;
+}
+
+static int game_win(){
     return 0;
 }
