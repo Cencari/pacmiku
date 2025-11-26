@@ -136,6 +136,7 @@ int check_filename(char *restrict filename)
     return 0;
 }
 
+
 /* Descontinuadas
 //Foi usada em debug nas primeiras versões
 static int print_buffer(const size_t rows, const char *restrict buffer, const size_t columns)

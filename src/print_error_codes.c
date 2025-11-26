@@ -39,32 +39,35 @@ void draw_error_print(int error_code){
     while (!WindowShouldClose() || press_x == true)
     {   Rectangle big = {(1600 - WIDTH_BUTTON )/2, (840 - HEIGHT_BUTTON)/2, WIDTH_BUTTON , HEIGHT_BUTTON};
         Rectangle small = {1600-WIDTH_BUTTON -40, (840-HEIGHT_BUTTON)/2, 40, 40};
+        Vector2 position = (Vector2) {(1600 - WIDTH_BUTTON )/2 + 10, (840 - HEIGHT_BUTTON)/2};
+        Font FONT_DEFAULT = GetFontDefault();
         BeginDrawing();
             ClearBackground(BLACK);
             DrawRectangleRec(big, GRAY);
             DrawRectangleRec(small, BLUE);
             switch(error_code)
             {
+                GetFontDefault();
                 case ENOENT:
-                    DrawText("Arquivo nao encontrado", (1600 - WIDTH_BUTTON )/2 + 10, (840 - HEIGHT_BUTTON)/2, 12, BLACK);
+                    DrawTextEx(FONT_DEFAULT, "Arquivo nao encontrado", position, 12, 2, BLACK);
                     break;
                 case ENOMEM:
-                    DrawText("Memoria insuficiente", (1600 - WIDTH_BUTTON )/2 + 10, (840 - HEIGHT_BUTTON)/2, 12, BLACK);
+                    DrawTextEx(FONT_DEFAULT, "Memoria insuficiente", position, 12, 2, BLACK);
                     break;
                 case EFILEFORM:
-                    DrawText("Formato de arquivo invalido", (1600 - WIDTH_BUTTON )/2 + 10, (840 - HEIGHT_BUTTON)/2, 12, BLACK);
+                    DrawTextEx(FONT_DEFAULT, "Formato de arquivo invalido", position, 12, 2, BLACK);
                     break;
                 case EIO:
-                    DrawText("Erro de E/S", (1600 - WIDTH_BUTTON )/2 + 10, (840 - HEIGHT_BUTTON)/2, 12, BLACK);
+                    DrawTextEx(FONT_DEFAULT, "Erro de E/S", position, 12, 2, BLACK);
                     break;
                 case EINVAL:
-                    DrawText("Argumento invalido", (1600 - WIDTH_BUTTON )/2 + 10, (840 - HEIGHT_BUTTON)/2, 12, BLACK);
+                    DrawTextEx(FONT_DEFAULT, "Argumento invalido", position, 12, 2, BLACK);
                     break;
                 case ENAMETOOLONG:
-                    DrawText("Nome do arquivo muito longo", (1600 - WIDTH_BUTTON )/2 + 10, (840 - HEIGHT_BUTTON)/2, 12, BLACK);
+                    DrawTextEx(FONT_DEFAULT, "Nome do arquivo muito longo", position, 12, 2, BLACK);
                     break;
                 default:
-                    DrawText("Erro desconhecido", (1600 - WIDTH_BUTTON )/2 + 10, (840 - HEIGHT_BUTTON)/2, 12, BLACK);
+                    DrawTextEx(FONT_DEFAULT, "Erro desconhecido", position, 12, 2, BLACK);
                     break;
             }
         if(CheckCollisionPointRec(GetMousePosition(), small)){

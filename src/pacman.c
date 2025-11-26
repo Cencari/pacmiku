@@ -2,7 +2,7 @@
 #include "load_map.h"
 #include <raylib.h>
 
-void eat_pellet(pacman* p, char* map, unsigned int* score, int* total_pellets){
+void eat_pellet(pacman* p, char* map, unsigned int* score, unsigned short int* total_pellets){
     int x = (int) p->position.x;
     int y = (int) p->position.y;
     switch (*( map + (x) + MAX_COLUMNS * (y)))
@@ -29,6 +29,7 @@ void user_input(pacman* p, char* map){
     if((IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) && *( map + (x - 1) + MAX_COLUMNS * (y)) != '#')   { p->key = 2; p->hit_wall = false; };
     if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && *( map + (x) + MAX_COLUMNS * (y - 1)) != '#')     { p->key = 3; p->hit_wall = false; };
 }
+
 void user_key(pacman* p, char* map){
     int x = (int) p->position.x;
     int y = (int) p->position.y;
@@ -76,6 +77,7 @@ void draw_pacman(pacman *p){
     else {p->walking = 0;}
     DrawTextureV(p->tex[p->key*2 + p->walking], (Vector2){p->position.x * 40, p->position.y * 40}, WHITE);
 }
+
 void load_miku(pacman* p){
     p->tex[0] = LoadTexture("sprites/miku/hatsune_d1.png");
     p->tex[1] = LoadTexture("sprites/miku/hatsune_d2.png");
@@ -91,6 +93,7 @@ void load_miku(pacman* p){
     p->tex_stop[3] = LoadTexture("sprites/miku/hatsune_w_stop.png");
 
 }
+
 void unload_miku(pacman* p){
     for(int i = 0; i < 8; i++){
         UnloadTexture(p->tex[i]);
@@ -99,3 +102,4 @@ void unload_miku(pacman* p){
         UnloadTexture(p->tex_stop[i]);
     }
 }
+

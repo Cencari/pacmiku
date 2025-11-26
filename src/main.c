@@ -9,6 +9,7 @@
 #include "ghost.h"
 #include "save_game.h"
 #include "defines.h"
+#include "best_scores.h"
 
 int main(void){
     //abre a janela do jogo
@@ -31,7 +32,6 @@ int main(void){
 
     while (!WindowShouldClose()) //todo o programa roda aqui
     {
-    res.mousePoint = GetMousePosition();
     Rectangle menu_buttons[4];
     for(int i = 0; i < 4; i++){
         menu_buttons[i].height = 80;
@@ -39,32 +39,33 @@ int main(void){
         menu_buttons[i].x = (WINDOW_WIDTH - menu_buttons[i].width)/2;
         menu_buttons[i].y = (float) ((WINDOW_HEIGHT - (int) menu_buttons[i].height- 280)/2 + 140*i);
     }
-    if(CheckCollisionPointRec(res.mousePoint, menu_buttons[0])){
+    if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[0])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
             if(selected_map){
                 game_while(map, &res, &pacmiku, ghost_entity, &obj);
             }
                 else{
-                load_map(map_file, &map);
+                load_map("mapas/mapa1.txt", &map);
                 game_while(map, &res, &pacmiku, ghost_entity, &obj);
             }
         }
     }
-    if(CheckCollisionPointRec(res.mousePoint, menu_buttons[1])){
+    if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[1])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
             if(selected_map == true){
                 unload_map(&map);
             }
-            load_map(map_file, &map);
+            load_map("mapas/mapa1.txt", &map);
             selected_map = true;
         }
     }
-    if(CheckCollisionPointRec(res.mousePoint, menu_buttons[2])){
+    if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[2])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+            best_score();
             break;
         }
     }
-    if(CheckCollisionPointRec(res.mousePoint, menu_buttons[3])){
+    if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[3])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
             exit_game(&pacmiku, &obj, ghost_entity);
         }
