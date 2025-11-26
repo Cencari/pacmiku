@@ -134,7 +134,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             ghost_mov(&ghost_entity[i], map);
         }
         if(GetKeyPressed() == KEY_TAB){
-            switch (menu_pause(res, map, pacmiku, ghost_entity, obj, life, score))
+            switch (menu_pause(res, pacmiku, ghost_entity, obj, life, score))
             {
             case 0:
                 return 0;
@@ -175,7 +175,7 @@ void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity,
     }
 }
 
-static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score){
+static int menu_pause(resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score){
     Rectangle menu_buttons[5];
     unsigned char selected = 5;
 
@@ -240,7 +240,7 @@ static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_e
             DrawTextEx(res->vocaloid,"EXIT GAME", (Vector2) {menu_buttons[3].x + 120, menu_buttons[3].y + 14}, 56, 2, HATSUNE_PINK);
             DrawTextEx(res->vocaloid,"RETURN", (Vector2) {menu_buttons[4].x + 120, menu_buttons[4].y + 14}, 56, 2, HATSUNE_PINK);
             if(selected <=4){
-                DrawRectangle(menu_buttons[selected].x, menu_buttons[selected].y, 400, 400, GOLD); //to do
+                DrawRectangle((int)menu_buttons[selected].x, (int)menu_buttons[selected].y, 400, 400, GOLD); //to do
             }
         EndDrawing();
     }
