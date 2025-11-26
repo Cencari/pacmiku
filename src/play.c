@@ -113,7 +113,6 @@ void exit_game(pacman* p, map_objects* obj, ghost* g){
 }
 static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score){
     Rectangle* menu_buttons;
-    res->mousePoint = GetMousePosition();
     menu_buttons = (Rectangle*) malloc(sizeof(Rectangle)*5);
     //unsigned char selected = 0;
     if(menu_buttons == NULL){
@@ -127,13 +126,13 @@ static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_e
             (menu_buttons+i)->y = (float) ((int) ((menu_buttons+i)->height) + 140*i);
         }
     while(true){
-        if(CheckCollisionPointRec(res->mousePoint, menu_buttons[0])){
+        if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[0])){
             //selected = 5;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 return 0;
             }
         }
-        else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[1])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[1])){
             //selected = 1;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 SAVE* save_data;
@@ -142,7 +141,7 @@ static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_e
                 return 1;
             }
         }
-        else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[2])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[2])){
             //selected = 2;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 RECORD game_data;
@@ -153,11 +152,11 @@ static int menu_pause(resources* res, char* map, pacman* pacmiku, ghost* ghost_e
                 unload_save_game(save_file, &save_data);
             }
         }
-        else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[3])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[3])){
             //selected = 3;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){exit_game(pacmiku, obj, ghost_entity);}
         }
-        else if(CheckCollisionPointRec(res->mousePoint, menu_buttons[4])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[4])){
             //selected = 4;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){return 4;}
         }
