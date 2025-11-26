@@ -129,6 +129,10 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         return EFILEFORM;
     }
     
+    for(int i = 0; i < 4; i++){
+        ghost_entity[i].key = 0;
+    }
+
     while(!WindowShouldClose()){
         user_input(pacmiku, map);
         if(pacmiku->hit_wall == false) user_key(pacmiku, map);
@@ -267,7 +271,7 @@ static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* m
     ClearBackground(BLACK);
     draw_stationary(map, obj);
     draw_pacman(pacmiku);
-    // draw_ghost(ghost_entity);
+    draw_ghost(ghost_entity);
     draw_score(score);
     draw_caption(*obj, res->vocaloid, life);
 }
