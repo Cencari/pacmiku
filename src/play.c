@@ -206,12 +206,14 @@ static int menu_pause(resources* res, pacman* pacmiku, ghost* ghost_entity, map_
         else if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[2])){
             selected = 2;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                /*
                 RECORD game_data;
                 game_data.life_count = life;
                 game_data.max_score = score;
                 SAVE* save_data;
                 update_save(save_file, save_data, game_data); 
                 unload_save_game(save_file, &save_data);
+                */
                 //to do
             }
         }
