@@ -5,7 +5,7 @@
 #include <errno.h>
 #include <string.h>
 
-#include "./error_codes.h"
+#include "error_codes.h"
 
 /*
 // Assinaturas das Funções fornecidas
