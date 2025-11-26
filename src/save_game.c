@@ -37,7 +37,6 @@ static int open_append_file(const char *restrict filename, FILE** file);
 static int add_element_save_file(const char *restrict filename, const size_t *restrict save_size, RECORD data);
 static int add_element_save_data(SAVE *restrict save_data, RECORD data);
 static int add_element_save(const char *restrict filename, SAVE *restrict save_data, RECORD data);
-static int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists);
 static int update_save_record(RECORD_LIST list, const char *restrict player_name, RECORD update);
 
 // Implementacao das Funcoes para load do save para memoria
