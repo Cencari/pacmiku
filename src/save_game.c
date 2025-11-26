@@ -424,7 +424,7 @@ int create_record(RECORD **restrict record, const char *restrict player_name)
     return 0;
 }
 
-static int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists)
+int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists)
 {
     if(player_name == NULL) {return EINVAL;}
     if(exists == NULL) {return EINVAL;}
