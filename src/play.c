@@ -101,7 +101,7 @@ static int count_pellets(char* map, int* total_pellets){
     if(*total_pellets == 0){
         return EFILEFORM;
     }
-    
+    return 0;
 }
 
 void exit_game(pacman* p, map_objects* obj, ghost* g){
@@ -162,6 +162,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         EndDrawing();
     }
     exit_game(pacmiku, obj, ghost_entity);
+    return 0;
 }
 
 static void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
