@@ -134,6 +134,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     }
 
     while(!WindowShouldClose()){
+        printf("%d\n",pacmiku->hit_wall);
         user_input(pacmiku, map);
         if(pacmiku->hit_wall == false) user_key(pacmiku, map);
         eat_pellet(pacmiku, map, &score, &total_pellets);
