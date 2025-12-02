@@ -13,6 +13,7 @@ static void draw_caption(map_objects obj, Font vocaloid, unsigned char life);
 static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score);
 static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, unsigned char life, char* map, ghost* ghost_entity);
 static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life, ghost* ghost_entity);
+static void wait_input(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life, ghost* ghost_entity);
 
 void loadsprites(map_objects* obj){
     //caso dê erro o programa continua mas o sprite virá vazio
@@ -116,15 +117,17 @@ void exit_game(pacman* p, map_objects* obj, ghost* g){
 
 int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     pacmiku->key = 0;                               //buffer que guarda a tecla do usuario
-    pacmiku->hit_wall = true;                       //booleano que sinaliza se o pacman bateu em uma parede
     unsigned short int total_pellets = 0;           //total de pellets do mapa
     unsigned int score = 0;
     unsigned char life = 3;
     unsigned time_frame = 0;
-
     if(find_ini_pos(map, pacmiku, ghost_entity) == EFILEFORM){
         return EFILEFORM;
     }
+        GetTime();
+        wait_input(pacmiku, obj, res, map, score, life, ghost_entity);
+        //todo
+
     if(count_pellets(map, &total_pellets) == EFILEFORM){
         return EFILEFORM;
     }
@@ -134,9 +137,8 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     }
 
     while(!WindowShouldClose()){
-        printf("%d\n",pacmiku->hit_wall);
         user_input(pacmiku, map);
-        if(pacmiku->hit_wall == false) user_key(pacmiku, map);
+        user_key(pacmiku, map);
         eat_pellet(pacmiku, map, &score, &total_pellets);
         for(int i = 0; i < 4; i++){
             ghost_mov(&ghost_entity[i], map);
@@ -250,7 +252,6 @@ static int game_win(){
 
 static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, unsigned char life, char* map, ghost* ghost_entity){
     BeginDrawing();
-            ClearBackground(BLACK);
             draw_game(pacmiku, obj, res, map, score, life, ghost_entity);
             DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 128});
             for(int i = 0; i < 5; i++){
@@ -275,4 +276,12 @@ static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* m
     draw_ghost(ghost_entity);
     draw_score(score);
     draw_caption(*obj, res->vocaloid, life);
+}
+
+static void wait_input(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life, ghost* ghost_entity){
+    BeginDrawing();
+        draw_game(pacmiku, obj, res, map, score, life, ghost_entity);
+        DrawTextEX(res->vocaloid, "READY", (Vector2) {740,408}, 24, 2, HATSUNE_PINK);
+    EndDrawing();
+
 }
