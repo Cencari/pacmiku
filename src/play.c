@@ -317,12 +317,22 @@ void check_portal(Vector2* position, char* map) {
     if (map[y * MAX_COLUMNS + x] == 'T') {
         for (int r = 0; r < MAX_ROWS; r++) {
             for (int c = 0; c < MAX_COLUMNS; c++) {
-                if (map[r * MAX_COLUMNS + c] == 'T' && (r != y || c != x)) {
-                    if (r == y || c == x) { 
-                        position->x = (float)c;
+                if (map[r * MAX_COLUMNS + c] == 'T' && (r != y || c != x) && (r == y || c == x)) {
+                    if (r == y) {
+                        if (c > x)
+                            position->x = (float)c - 1.0f; 
+                        else
+                            position->x = (float)c + 1.0f; 
                         position->y = (float)r;
-                        return;
+                    } 
+                    else if (c == x) {
+                        if (r > y)
+                            position->y = (float)r - 1.0f; 
+                        else 
+                            position->y = (float)r + 1.0f; 
+                        position->x = (float)c;
                     }
+                    return;
                 }
             }
         }
