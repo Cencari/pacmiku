@@ -111,4 +111,3 @@ void unload_miku(pacman* p){
         UnloadTexture(p->tex_stop[i]);
     }
 }
-

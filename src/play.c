@@ -13,6 +13,8 @@ static void draw_caption(map_objects obj, Font vocaloid, unsigned char life);
 static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned char life, unsigned int score);
 static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, unsigned char life, char* map, ghost* ghost_entity);
 static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life, ghost* ghost_entity);
+static bool check_collision(Vector2 p1, Vector2 p2);
+static void check_portal(Vector2* position, char* map);
 
 void loadsprites(map_objects* obj){
     //caso dê erro o programa continua mas o sprite virá vazio
@@ -119,6 +121,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     unsigned short int total_pellets = 0;           //total de pellets do mapa
     unsigned int score = 0;
     float time_accumulator = 0.0f;
+    bool game_over = false;
 
     if(find_ini_pos(map, pacmiku, ghost_entity) == EFILEFORM){
         return EFILEFORM;
@@ -131,7 +134,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         ghost_entity[i].key = 0;
     }
 
-    while(!WindowShouldClose()){
+    while(!WindowShouldClose() && !game_over){
         printf("%d\n",pacmiku->hit_wall);
         user_input(pacmiku, map);
         time_accumulator += GetFrameTime();
@@ -139,9 +142,28 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         {
             if(pacmiku->hit_wall == false)
                 user_key(pacmiku, map);
+            check_portal(&pacmiku->position, map);
             eat_pellet(pacmiku, map, &score, &total_pellets);
             for(int i = 0; i < 4; i++)
+            {
                 ghost_mov(&ghost_entity[i], map);
+                check_portal(&ghost_entity[i].position, map);
+            }
+            for (int i = 0; i < 4; i++) {
+                if (check_collision(pacmiku->position, ghost_entity[i].position)) {
+                        if (pacmiku->lives > 0){
+                        pacmiku->lives--;
+                        pacmiku->position = pacmiku->ini_pos;
+                        pacmiku->key = 0; 
+                        for(int j = 0; j < 4; j++)
+                            ghost_entity[j].position = ghost_entity[j].ini_pos;
+                        WaitTime(0.5);
+                    } 
+                    if (pacmiku->lives == 0)
+                        game_over = true;
+                    break;
+                }
+            }
             time_accumulator -= MOVE_INTERVAL;
         }
         if(GetKeyPressed() == KEY_TAB){
@@ -278,4 +300,31 @@ static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* m
     draw_ghost(ghost_entity);
     draw_score(score);
     draw_caption(*obj, res->vocaloid, life);
+}
+
+bool check_collision(Vector2 p1, Vector2 p2){
+    if (fabs(p1.x - p2.x) < 0.5f && fabs(p1.y - p2.y) < 0.5f)
+        return true;
+    return false;
+}
+
+void check_portal(Vector2* position, char* map) {
+    int x = (int)(position->x + 0.5f);
+    int y = (int)(position->y + 0.5f);
+
+    if (x < 0 || x >= MAX_COLUMNS || y < 0 || y >= MAX_ROWS)
+        return;
+    if (map[y * MAX_COLUMNS + x] == 'T') {
+        for (int r = 0; r < MAX_ROWS; r++) {
+            for (int c = 0; c < MAX_COLUMNS; c++) {
+                if (map[r * MAX_COLUMNS + c] == 'T' && (r != y || c != x)) {
+                    if (r == y || c == x) { 
+                        position->x = (float)c;
+                        position->y = (float)r;
+                        return;
+                    }
+                }
+            }
+        }
+    }
 }
