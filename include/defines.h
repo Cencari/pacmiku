@@ -9,7 +9,7 @@
 #define MAX_COLUMNS 40
 
 #define save_file "data/save"
-#define map_file "mapas/mapa1.txt"
+
 //structs
 typedef struct map_objects{
     Texture2D wall;
@@ -21,7 +21,6 @@ typedef struct map_objects{
 
 typedef struct resources
 {
-    Vector2 mousePoint;
     Font vocaloid;
     Texture2D menu_button;
 } resources;
@@ -31,7 +30,6 @@ typedef struct pacman{
     Vector2 ini_pos;
     Texture2D tex[8];
     Texture2D tex_stop[4];
-    bool hit_wall;
     int key;
     bool walking;
 }pacman;

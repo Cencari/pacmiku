@@ -6,4 +6,5 @@
 void error_print(int error_code); //Imprime uma mensagem de erro em stderr e aborta o programa
 void draw_error_print(int error_code);
 
+void draw_error_print(int error_code);
 #endif
