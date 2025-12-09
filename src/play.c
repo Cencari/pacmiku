@@ -115,11 +115,10 @@ void exit_game(pacman* p, map_objects* obj, ghost* g){
 
 int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     pacmiku->key = 0;                               //buffer que guarda a tecla do usuario
-    pacmiku->hit_wall = true;                       //booleano que sinaliza se o pacman bateu em uma parede
+    pacmiku->hit_wall = false;                       //booleano que sinaliza se o pacman bateu em uma parede
     unsigned short int total_pellets = 0;           //total de pellets do mapa
     unsigned int score = 0;
-    unsigned char life = 3;
-    unsigned time_frame = 0;
+    float time_accumulator = 0.0f;
 
     if(find_ini_pos(map, pacmiku, ghost_entity) == EFILEFORM){
         return EFILEFORM;
@@ -135,13 +134,18 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     while(!WindowShouldClose()){
         printf("%d\n",pacmiku->hit_wall);
         user_input(pacmiku, map);
-        if(pacmiku->hit_wall == false) user_key(pacmiku, map);
-        eat_pellet(pacmiku, map, &score, &total_pellets);
-        for(int i = 0; i < 4; i++){
-            ghost_mov(&ghost_entity[i], map);
+        time_accumulator += GetFrameTime();
+        if (time_accumulator >= MOVE_INTERVAL)
+        {
+            if(pacmiku->hit_wall == false)
+                user_key(pacmiku, map);
+            eat_pellet(pacmiku, map, &score, &total_pellets);
+            for(int i = 0; i < 4; i++)
+                ghost_mov(&ghost_entity[i], map);
+            time_accumulator -= MOVE_INTERVAL;
         }
         if(GetKeyPressed() == KEY_TAB){
-            switch (menu_pause(map, res, pacmiku, ghost_entity, obj, life, score))
+            switch (menu_pause(map, res, pacmiku, ghost_entity, obj, pacmiku->lives, score))
             {
             case 0:
                 return 1;
@@ -159,7 +163,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             }
         }
         BeginDrawing();
-            draw_game(pacmiku, obj, res, map, score, life, ghost_entity);
+            draw_game(pacmiku, obj, res, map, score, pacmiku->lives, ghost_entity);
         EndDrawing();
     }
     exit_game(pacmiku, obj, ghost_entity);
@@ -243,9 +247,9 @@ static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_e
     return 0;
 }
 
-static int game_win(){
+/*static int game_win(){
     return 0;
-}
+}*/
 
 static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, unsigned char life, char* map, ghost* ghost_entity){
     BeginDrawing();
