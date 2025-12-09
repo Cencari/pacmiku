@@ -1,6 +1,7 @@
 #ifndef STRUCT_H
 #define STRUCT_H
 #include <raylib.h>
+#include <math.h>
 //definições
 #define WINDOW_WIDTH 1600
 #define WINDOW_HEIGHT 840
