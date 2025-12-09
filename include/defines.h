@@ -7,6 +7,7 @@
 #define HATSUNE_PINK (Color) {252, 79, 184, 255}
 #define MAX_ROWS 20
 #define MAX_COLUMNS 40
+#define MOVE_INTERVAL 0.25f
 
 #define save_file "data/save"
 

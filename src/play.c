@@ -118,7 +118,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     pacmiku->hit_wall = false;                       //booleano que sinaliza se o pacman bateu em uma parede
     unsigned short int total_pellets = 0;           //total de pellets do mapa
     unsigned int score = 0;
-    //unsigned time_frame = 0;
+    float time_accumulator = 0.0f;
 
     if(find_ini_pos(map, pacmiku, ghost_entity) == EFILEFORM){
         return EFILEFORM;
@@ -134,10 +134,15 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     while(!WindowShouldClose()){
         printf("%d\n",pacmiku->hit_wall);
         user_input(pacmiku, map);
-        if(pacmiku->hit_wall == false) user_key(pacmiku, map);
-        eat_pellet(pacmiku, map, &score, &total_pellets);
-        for(int i = 0; i < 4; i++){
-            ghost_mov(&ghost_entity[i], map);
+        time_accumulator += GetFrameTime();
+        if (time_accumulator >= MOVE_INTERVAL)
+        {
+            if(pacmiku->hit_wall == false)
+                user_key(pacmiku, map);
+            eat_pellet(pacmiku, map, &score, &total_pellets);
+            for(int i = 0; i < 4; i++)
+                ghost_mov(&ghost_entity[i], map);
+            time_accumulator -= MOVE_INTERVAL;
         }
         if(GetKeyPressed() == KEY_TAB){
             switch (menu_pause(map, res, pacmiku, ghost_entity, obj, pacmiku->lives, score))
