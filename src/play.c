@@ -125,8 +125,6 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         return EFILEFORM;
     }
         GetTime();
-        wait_input(pacmiku, obj, res, map, score, life, ghost_entity);
-        //todo
 
     if(count_pellets(map, &total_pellets) == EFILEFORM){
         return EFILEFORM;
@@ -135,6 +133,9 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     for(int i = 0; i < 4; i++){
         ghost_entity[i].key = 0;
     }
+    
+
+    wait_input(pacmiku, obj, res, map, score, life, ghost_entity);
 
     while(!WindowShouldClose()){
         user_input(pacmiku, map);
@@ -279,9 +280,11 @@ static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* m
 }
 
 static void wait_input(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, unsigned char life, ghost* ghost_entity){
-    BeginDrawing();
+    double time_now = GetTime();
+    while(GetTime() - time_now < 1 && !WindowShouldClose()){
+        BeginDrawing();
         draw_game(pacmiku, obj, res, map, score, life, ghost_entity);
-        DrawTextEX(res->vocaloid, "READY", (Vector2) {740,408}, 24, 2, HATSUNE_PINK);
-    EndDrawing();
-
+        DrawTextEx(res->vocaloid, "READY", (Vector2) {740,408}, 24, 2, HATSUNE_PINK);
+        EndDrawing();
+    }
 }
