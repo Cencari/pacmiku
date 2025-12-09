@@ -72,7 +72,6 @@ void user_key(pacman* p, char* map){
 }
 //funções sobre a textura e desenho do pacman
 void draw_pacman(pacman *p){
-    DrawTextureV(p->tex_stop[p->key], (Vector2){p->position.x * 40, p->position.y * 40}, WHITE);
     if(p->walking == 0) {p->walking = 1;}
     else {p->walking = 0;}
     DrawTextureV(p->tex[p->key*2 + p->walking], (Vector2){p->position.x * 40, p->position.y * 40}, WHITE);
