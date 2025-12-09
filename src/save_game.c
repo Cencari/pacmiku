@@ -37,10 +37,11 @@ static int open_append_file(const char *restrict filename, FILE** file);
 static int add_element_save_file(const char *restrict filename, const size_t *restrict save_size, RECORD data);
 static int add_element_save_data(SAVE *restrict save_data, RECORD data);
 static int add_element_save(const char *restrict filename, SAVE *restrict save_data, RECORD data);
+static int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists);
 static int update_save_record(RECORD_LIST list, const char *restrict player_name, RECORD update);
 
 // Implementacao das Funcoes para load do save para memoria
-int load_save_game(const char *restrict filename, SAVE **restrict save_data)
+int load_save_game(char *restrict filename, SAVE **restrict save_data)
 {
     int error_check = 0;
     FILE *save_file = NULL;
@@ -424,7 +425,7 @@ int create_record(RECORD **restrict record, const char *restrict player_name)
     return 0;
 }
 
-int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists)
+static int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists)
 {
     if(player_name == NULL) {return EINVAL;}
     if(exists == NULL) {return EINVAL;}

@@ -86,14 +86,15 @@ void unload_ghost_sprites(ghost* ghosts){
     }
 }
 //funções de drawing
-void draw_ghost(ghost* g, float power_time){
-    Color color_to_use = WHITE;
-    if (power_time > 0.0f)
-        color_to_use = BLUE;
-    if(g->key == STOP)
-        DrawTextureV(g->tex[0], (Vector2){g->position.x * 40, g->position.y * 40}, color_to_use);
-    else
-        DrawTextureV(g->tex[g->key], (Vector2){g->position.x * 40, g->position.y * 40}, color_to_use);
+void draw_ghost(ghost* g){
+    for(int i = 0; i < 4; i++){
+        if(g[i].key == STOP){
+            DrawTextureV(g[i].tex[0], (Vector2){g[i].position.x * 40, g[i].position.y * 40}, WHITE);
+        }
+        else {
+            DrawTextureV(g[i].tex[g[i].key], (Vector2){g[i].position.x * 40, g[i].position.y * 40}, WHITE);
+        }
+    }
 }
 
 int decision(const float raw_actual_x, const float raw_actual_y, const char *restrict map, const int last_move, int *restrict next_move)

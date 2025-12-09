@@ -5,7 +5,7 @@
 #include <errno.h>
 #include <string.h>
 
-#include "error_codes.h"
+#include "./error_codes.h"
 
 /*
 // Assinaturas das Funções fornecidas
@@ -19,7 +19,7 @@ int check_filename(char *restrict filename);
 // Assinatura das funções internas
 
 
-static int open_file(const char *filename, FILE** file); //Retorna 0 caso sucesso ou o codigo do erro. O endereço para receber o ponteiro para a stream deve vir em file
+static int open_file(char *filename, FILE** file); //Retorna 0 caso sucesso ou o codigo do erro. O endereço para receber o ponteiro para a stream deve vir em file
 static int map_buffer_alloc(size_t rows, char ** restrict buffer, size_t columns); //Aloca memoria do buffer para o mapa
 static int read_file_to_buffer(FILE *file, size_t rows, char *restrict buffer, size_t columns); // Le o mapa do arquivo para o buffer
 static int map_buffer_dealloc(char **restrict buffer); //Desaloca memoria do mapa
@@ -31,7 +31,7 @@ static int print_buffer(size_t rows, const char *restrict buffer, size_t columns
 
 //Implementações das funções fornecidas
 
-int load_map(const char *restrict filename, char **restrict buffer)
+int load_map(char *restrict filename, char **restrict buffer)
 {
   int error_check = 0;
   FILE *file = NULL;
@@ -89,7 +89,7 @@ int unload_map(char **restrict buffer)
 
 //Implementações das funções internas
 
-static int open_file(const char *filename, FILE** file)
+static int open_file(char *filename, FILE** file)
 {
     *file = fopen(filename, "r");
     if(*file == NULL) {return ENOENT;}
@@ -129,7 +129,7 @@ static int read_file_to_buffer(FILE *file, size_t const rows, char *restrict buf
     return 0;
 }
 
-int check_filename(const char *restrict filename)
+int check_filename(char *restrict filename)
 {
     if(filename == NULL) {return EINVAL;}
     if(strlen(filename) > FILENAME_MAX) {return ENAMETOOLONG;}

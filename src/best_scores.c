@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <raylib.h>
-#include "best_scores.h"
+#include "defines.h"
 
 // static void draw_score(resources res);
 

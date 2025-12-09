@@ -1,6 +1,6 @@
 #include <errno.h>
 #include <stdio.h>
-#include "error_codes.h"
+#include "./error_codes.h"
 #include <raylib.h>
 
 #define WIDTH_BUTTON 400

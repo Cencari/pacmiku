@@ -25,7 +25,7 @@
 
 
 void unload_ghost_sprites(ghost* ghosts);
-void draw_ghost(ghost* ghost_entity, float power_time);
+void draw_ghost(ghost* ghost_entity);
 void load_ghosts(ghost* ghost_entity);
 int ghost_mov(ghost *restrict ghost_entity, const char *restrict map);
 int decision(float raw_actual_x, float raw_actual_y, const char *restrict map, int last_move, int *restrict next_move);
