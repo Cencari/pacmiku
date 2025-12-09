@@ -7,7 +7,7 @@
 #include <errno.h>
 #include <string.h>
 
-#include "./error_codes.h"
+#include "error_codes.h"
 
 //Macros
 #define MAX_NAME_SIZE 64
@@ -52,10 +52,12 @@ typedef struct save SAVE; //Contem um ponteiro para um RECORD_LIST e o numero de
 
 //Funcoes
 
-int load_save_game(char *restrict filename, SAVE **restrict save_data);
+int load_save_game(const char *restrict filename, SAVE **restrict save_data);
 int unload_save_game(const char *restrict filename, SAVE **restrict save_data);
 int update_save(const char *restrict filename, SAVE *restrict save_data, RECORD update);
+int name_exist(RECORD_NODE *head, const char *restrict player_name, bool *restrict exists);
 int retrive_data(SAVE *restrict save_data, const char *restrict player_name, RECORD *restrict record);
+int create_record(RECORD **restrict record, const char *restrict player_name);
 
 #endif
 #undef WIDTH

@@ -2,6 +2,7 @@
 #include <time.h>
 #include <string.h>
 #include <errno.h>
+#include "utils.h"
 
 #define LOG_FILE "erro.log"
 
