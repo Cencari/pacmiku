@@ -35,6 +35,7 @@ typedef struct pacman{
     int key;
     bool walking;
     bool hit_wall;
+    bool is_dead;
     unsigned char lives;
 }pacman;
 
