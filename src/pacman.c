@@ -2,7 +2,7 @@
 #include "load_map.h"
 #include <raylib.h>
 
-void eat_pellet(pacman* p, char* map, unsigned int* score, unsigned short int* total_pellets){
+void eat_pellet(pacman* p, char* map, unsigned int* score, unsigned short int* total_pellets, float* power_time){
     int x = (int) p->position.x;
     int y = (int) p->position.y;
     switch (*( map + (x) + MAX_COLUMNS * (y)))
@@ -15,6 +15,7 @@ void eat_pellet(pacman* p, char* map, unsigned int* score, unsigned short int* t
     case 'o':
         *score += 50;
         *( map + (x) + MAX_COLUMNS * (y)) = ' ';
+        *power_time = 10.0f;
         break;
     default:
         break;
