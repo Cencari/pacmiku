@@ -17,6 +17,9 @@ int main(void){
 
     resources res;
     pacman pacmiku;
+    pacmiku.hit_wall = false;
+    pacmiku.lives = 3;
+    pacmiku.key = 0;
     ghost ghost_entity[4];
     map_objects obj;
     char* map;

@@ -32,6 +32,8 @@ typedef struct pacman{
     Texture2D tex_stop[4];
     int key;
     bool walking;
+    bool hit_wall;
+    unsigned char lives;
 }pacman;
 
 typedef struct ghost{
