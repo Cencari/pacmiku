@@ -25,29 +25,15 @@ void eat_pellet(pacman* p, char* map, unsigned int* score, unsigned short int* t
 void user_input(pacman* p, char* map){
     int x = (int) p->position.x;
     int y = (int) p->position.y;
-    if((IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) && *( map + (x + 1) + MAX_COLUMNS * (y)) != '#')  { p->key = 0;};
-    if((IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) && *( map + (x) + MAX_COLUMNS * (y + 1)) != '#')   { p->key = 1;};
-    if((IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) && *( map + (x - 1) + MAX_COLUMNS * (y)) != '#')   { p->key = 2;};
-    if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && *( map + (x) + MAX_COLUMNS * (y - 1)) != '#')     { p->key = 3;};
+    if((IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) && *( map + (x + 1) + MAX_COLUMNS * (y)) != '#')  { p->hit_wall = false; p->key = 0;};
+    if((IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) && *( map + (x) + MAX_COLUMNS * (y + 1)) != '#')   { p->hit_wall = false; p->key = 1;};
+    if((IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) && *( map + (x - 1) + MAX_COLUMNS * (y)) != '#')   { p->hit_wall = false; p->key = 2;};
+    if((IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) && *( map + (x) + MAX_COLUMNS * (y - 1)) != '#')     { p->hit_wall = false; p->key = 3;};
 }
 
 void user_key(pacman* p, char* map){
     int x = (int) p->position.x;
     int y = (int) p->position.y;
-    if(*( map + (x) + MAX_COLUMNS * (y)) == 'T'){
-        if(x == MAX_COLUMNS - 1){
-            p->position.x = 1;
-        }
-        else if (x == 0){
-            p->position.x = MAX_COLUMNS - 2;
-        }
-        if(y == 0){
-            p->position.y = MAX_ROWS - 2;
-        }
-        else if(y == MAX_ROWS - 1){
-            p->position.y = 1;
-        }
-    }
     switch (p->key)
     {
     case 0:

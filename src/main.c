@@ -71,7 +71,7 @@ int main(void){
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[3])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-            exit_game(&pacmiku, &obj, ghost_entity);
+            close_game(&pacmiku, &obj, ghost_entity);
         }
     }
     BeginDrawing();
@@ -88,7 +88,7 @@ int main(void){
     
     unload_map(&map);
 
-    exit_game(&pacmiku, &obj, ghost_entity);
+    close_game(&pacmiku, &obj, ghost_entity);
     
     return 0;
 }

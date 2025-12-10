@@ -1,7 +1,7 @@
 NAME = pacmiku
 
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror
+CFLAGS = -Wall -Wextra 
 
 ANALYZER_FLAGS = \
 	-fanalyzer \

@@ -5,3 +5,4 @@ MakefileLocal
 obj/
 test.c
 Makefile
+*.o
