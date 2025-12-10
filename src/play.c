@@ -37,11 +37,11 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         ghost_entity[i].key = 0;        //inicializa a movimentação dos fantasmas
     }
     while(!WindowShouldClose()){
-        if(!pacmiku->is_dead) { user_input(pacmiku, map); }
+        if(!pacmiku->is_dead && !game_over) { user_input(pacmiku, map); }
         time_accumulator += GetFrameTime();
         if (time_accumulator >= MOVE_INTERVAL && !pacmiku->is_dead)
         {
-            if(pacmiku->hit_wall == false) { user_key(pacmiku, map); }
+            if(pacmiku->hit_wall == false && !game_over) { user_key(pacmiku, map); }
             for (int i = 0; i < 4; i++) {
                 if (check_collision(pacmiku->position, ghost_entity[i].position)) {
                         if (power_time > 0) {
@@ -72,7 +72,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
                 game_over = true;
             for(int i = 0; i < 4; i++)
             {
-                ghost_mov(&ghost_entity[i], map);
+                if (!pacmiku->is_dead || !game_over) { ghost_mov(&ghost_entity[i], map); }
                 check_portal(&ghost_entity[i].position, map);
             }
             time_accumulator -= MOVE_INTERVAL;
@@ -121,10 +121,11 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         
         if (game_over) {
             if (IsKeyPressed(KEY_ENTER))
-                break; 
+                return 1; 
         }
     }
-    return 1;
+    close_game(pacmiku, obj, ghost_entity);
+    return 0;
 }
 
 void loadsprites(map_objects* obj){
