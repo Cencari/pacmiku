@@ -13,11 +13,12 @@ Abaixo, detalhamos as contribuições e funcionalidades que já estão prontas n
   
 * Save do jogo:  
 	* Documentação: Commit 62cb842  
-	* Funcoes implementadas:  
+	* Funcoes implementadas:
 		* load_save_game(filename, save_data)  
 		* unload_save_game(filename, save_data)  
 		* update_save(filename, save_data, update)  
-		* create_record(record, player_name)  
+		* create_record(record, player_name)
+    	* int retrive_data(save_data, player_name, record);
 	* Estruturas implementadas:  
 		* RECORD (record_data): Armazena estatísticas individuais do jogador (nome, contagem de jogos, vitórias, pontuação máxima e média).  
 		* RECORD_NODE: Nó da lista duplamente encadeada contendo ponteiros para o dado (RECORD) e para os nós adjacentes.  
