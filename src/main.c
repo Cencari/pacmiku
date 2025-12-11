@@ -68,7 +68,7 @@ int main(void){
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[2])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-            //best_score();
+            best_score(res);
             break;
         }
     }

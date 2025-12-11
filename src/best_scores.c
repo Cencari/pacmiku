@@ -2,19 +2,25 @@
 #include <raylib.h>
 #include "best_scores.h"
 
-// static void draw_score(resources res);
+#define WINDOW_WIDTH 1600
+#define WINDOW_HEIGHT 840
 
-// void best_score(){
-//     //draw_scores();
-//     return;
-// }
-// static void draw_score(resources res){
-//     BeginDrawing();
-//         ClearBackground(BLACK);
-//         DrawTextEx(res.vocaloid, "Best player's scores", (Vector2){80.0,40.0}, 40, 2, HATSUNE_PINK);
-//         for(int i = 0; i < 10; i++){
-//             //todo lista
-//         }
-//     EndDrawing();
-//     return;
-// }
+static void draw_score(resources res);
+
+void best_score(resources res){
+    while(!WindowShouldClose()){
+        draw_score(res);
+    }
+    return;
+}
+static void draw_score(resources res){
+    BeginDrawing();
+        ClearBackground(BLACK);
+        DrawTextEx(res.vocaloid, "Best player's scores", (Vector2){80.0,40.0}, 40, 2, HATSUNE_PINK);
+        for(int i = 0; i < 10; i++){
+            DrawRectangle(80.0, 40*i, WINDOW_WIDTH, 40, BLUE);
+            DrawTextEx(res.vocaloid, "nome", (Vector2){80.0, (float) (40*i)}, 56, 2, WHITE);
+        }
+    EndDrawing();
+    return;
+}

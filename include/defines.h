@@ -34,9 +34,9 @@ typedef struct pacman{
     Texture2D tex_stop[4];
     int key;
     bool walking;
-    bool hit_wall;
     bool is_dead;
     unsigned char lives;
+    bool hit_wall;
 }pacman;
 
 typedef struct ghost{
