@@ -121,7 +121,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         
         if (game_over) {
             if (IsKeyPressed(KEY_ENTER))
-                return 1; 
+                return 1; //retorna para o menu inicial
         }
     }
     close_game(pacmiku, obj, ghost_entity);

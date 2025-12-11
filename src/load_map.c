@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <string.h>
+#include <raylib.h>
 
 #include "error_codes.h"
 
@@ -136,6 +137,92 @@ int check_filename(const char *restrict filename)
     return 0;
 }
 
+int directory_manager(char** map_buffer_ptr){ 
+    char directory[MAX_FILEPATH_SIZE] = { 0 };
+    strcpy(directory, GetWorkingDirectory());
+    
+    if (directory[strlen(directory) - 1] != '/' && directory[strlen(directory) - 1] != '\\') {
+        strcat(directory, "/maps");
+    } else {
+        strcat(directory, "maps");
+    }
+
+    if (!DirectoryExists(directory)) return -1; 
+
+    FilePathList files = LoadDirectoryFiles(directory);
+
+    int btnBackPressed = false;
+
+    while (!WindowShouldClose())
+    {
+
+        if (btnBackPressed)
+        {
+            strcpy(directory, GetPrevDirectoryPath(directory));
+            UnloadDirectoryFiles(files);
+            files = LoadDirectoryFiles(directory);
+            btnBackPressed = false;
+        }
+
+        BeginDrawing();
+            ClearBackground(RAYWHITE);
+
+            DrawText(directory, 100, 40, 20, DARKGRAY);
+
+            DrawRectangle(40.0f, 38.0f, 48, 24, BLACK);
+            DrawText("BACK", 45, 42, 10, RAYWHITE);
+            
+            if(CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 40.0f, 38.0f, 48, 24 })){
+                if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                    btnBackPressed = true;
+                }
+            }
+
+            for (int i = 0; i < (int)files.count; i++)
+            {
+                const char* fileName = GetFileName(files.paths[i]);
+                
+                if (fileName[0] == '.') continue;
+
+                float yPos = 100.0f + 40.0f * i;
+                Rectangle itemRect = {0.0f, yPos, (float)WINDOW_WIDTH, 35.0f};
+                
+                bool isFile = IsPathFile(files.paths[i]);
+                Color itemColor = isFile ? LIGHTGRAY : BEIGE;
+
+                DrawRectangleRec(itemRect, itemColor);
+                DrawText(fileName, 20, yPos + 10, 20, DARKGRAY);
+
+                if(CheckCollisionPointRec(GetMousePosition(), itemRect)){
+
+                    DrawRectangleLinesEx(itemRect, 2, RED);
+
+                    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                        if(isFile){
+                            char fullPath[MAX_FILEPATH_SIZE];
+                            strcpy(fullPath, files.paths[i]);
+
+                            if(!check_filename(fullPath)){
+
+                                int result = load_map(fullPath, map_buffer_ptr);
+                                UnloadDirectoryFiles(files); 
+                                return result;
+                            }
+                        }
+                        else{
+                            strcpy(directory, files.paths[i]);
+                            UnloadDirectoryFiles(files);
+                            files = LoadDirectoryFiles(directory);
+                            break;
+                        }
+                    }
+                }
+            }
+        EndDrawing();
+    }
+    UnloadDirectoryFiles(files);
+    return 0;
+}
 
 /* Descontinuadas
 //Foi usada em debug nas primeiras versões

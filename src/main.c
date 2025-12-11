@@ -22,7 +22,7 @@ int main(void){
     pacmiku.key = 0;
     ghost ghost_entity[4];
     map_objects obj;
-    char* map;
+    char* map = NULL;
     bool selected_map = false;
 
     load_miku(&pacmiku);
@@ -58,9 +58,12 @@ int main(void){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
             if(selected_map == true){
                 unload_map(&map);
+                directory_manager(&map);
             }
-            load_map("mapas/mapa1.txt", &map);
-            selected_map = true;
+            else {
+                directory_manager(&map);
+                selected_map = true;
+            }
         }
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[2])){
@@ -92,4 +95,3 @@ int main(void){
     
     return 0;
 }
-
