@@ -49,7 +49,7 @@ int main(void){
                 game_while(map, &res, &pacmiku, ghost_entity, &obj);
             }
                 else{
-                load_map("mapas/mapa1.txt", &map);
+                load_map("maps/mapa1.txt", &map);
                 game_while(map, &res, &pacmiku, ghost_entity, &obj);
             }
         }
