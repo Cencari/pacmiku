@@ -10,10 +10,10 @@ struct scores_list
 {
   char name[MAX_NAME_SIZE];
   int score;
-}
+};
 typedef struct score_list SCORE_RANK_ELEM;
 
 void best_score(resources res);
-int get_best_scores(SAVE *restrict save_data, SCORE_RANK_ELEM rank_list[], short_int number_of_elements);
+int get_best_scores(SAVE *restrict save_data, SCORE_RANK_ELEM *restrict rank_list, int short number_of_elements);
 
 #endif
