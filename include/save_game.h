@@ -20,8 +20,8 @@ struct record_data
     unsigned int plays_count;
     unsigned int wins_count;
 
-    unsigned int max_score;
-    unsigned int mean_score;
+    int max_score;
+    int mean_score;
 
     unsigned char life_count;
 };
