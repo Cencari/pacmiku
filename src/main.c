@@ -10,7 +10,7 @@
 #include "save_game.h"
 #include "best_scores.h"
 
-#define save_file "data/save"
+void name_selection(char* name_buffer, int max_size, resources res);
 
 int main(void){
     //abre a janela do jogo
@@ -25,6 +25,14 @@ int main(void){
     map_objects obj;
     char* map = NULL;
     bool selected_map = false;
+    bool register_name = false;
+
+    SAVE* data = NULL;
+    RECORD* user = NULL;
+
+    char temp_name[MAX_NAME_SIZE] = {0};
+
+    load_save_game(save_file, &data);
 
     load_miku(&pacmiku);
     load_ghosts(ghost_entity);
@@ -45,13 +53,35 @@ int main(void){
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[0])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-            
+            while(!WindowShouldClose()){
+                if(CheckCollisionPointRec(GetMousePosition(), (Rectangle){400, 400, 160, 40})){
+                    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                        register_name = true;
+                        break;
+                    }
+                }
+                if(CheckCollisionPointRec(GetMousePosition(), (Rectangle){1200, 400, 160, 40})){
+                    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                        break;
+                    }
+                }
+                BeginDrawing();
+                    ClearBackground(BLACK);
+                    DrawTextEx(res.vocaloid, "Do you want to register your name?", (Vector2) {(float)(1600 - MeasureText("Do you want to register your name?", 56))/2,120.0}, 56, 2, WHITE);
+                    DrawTextEx(res.vocaloid, "Yes", (Vector2) {400, 400}, 40, 2, WHITE);
+                    DrawTextEx(res.vocaloid, "No", (Vector2) {1200, 400}, 40, 2, WHITE);
+                EndDrawing();
+            }
+            if(register_name){
+                name_selection(temp_name, MAX_NAME_SIZE, res);
+                create_record(&user, temp_name);
+            }
             if(selected_map){
-                game_while(map, &res, &pacmiku, ghost_entity, &obj);
+                game_while(map, &res, &pacmiku, ghost_entity, &obj, data, user);
             }
                 else{
                 load_map("maps/mapa1.txt", &map);
-                game_while(map, &res, &pacmiku, ghost_entity, &obj);
+                game_while(map, &res, &pacmiku, ghost_entity, &obj, data, user);
             }
         }
     }
@@ -69,8 +99,7 @@ int main(void){
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[2])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-            //best_score();
-            break;
+            best_score(res, data);
         }
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[3])){
@@ -95,4 +124,34 @@ int main(void){
     close_game(&pacmiku, &obj, ghost_entity);
     
     return 0;
+}
+
+void name_selection(char* name_buffer, int max_size, resources res){
+    while(!WindowShouldClose()){
+        int char_pressed = GetCharPressed();
+        while (char_pressed > 0) {
+            if ((char_pressed >= 32) && (char_pressed <= 125) && ((int)strlen(name_buffer) < max_size - 1)) {
+                name_buffer[strlen(name_buffer)] = (char)char_pressed;
+                name_buffer[strlen(name_buffer) + 1] = '\0';
+            }
+            char_pressed = GetCharPressed();
+        }
+
+        if (IsKeyPressed(KEY_BACKSPACE)) {
+            if (strlen(name_buffer) > 0) name_buffer[strlen(name_buffer) - 1] = '\0';
+        }
+
+        if (IsKeyPressed(KEY_ENTER)) {
+            break;
+        }
+
+        BeginDrawing();
+            ClearBackground(BLACK);
+            DrawRectangleRounded((Rectangle){(WINDOW_WIDTH - 600)/2, 380, 600, 200}, 0.1f, 10, PINK);
+            Vector2 titleSize = MeasureTextEx(res.vocaloid, "Digite o seu nome", 42, 2);
+            DrawTextEx(res.vocaloid, "Digite o seu nome", (Vector2) {(WINDOW_WIDTH - titleSize.x)/2, 400}, 42, 2, WHITE);
+            Vector2 nameSize = MeasureTextEx(res.vocaloid, name_buffer, 40, 2);
+            DrawTextEx(res.vocaloid, name_buffer, (Vector2) {(WINDOW_WIDTH - nameSize.x)/2, 480}, 40, 2, WHITE);
+        EndDrawing();
+    }
 }

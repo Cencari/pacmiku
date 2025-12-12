@@ -4,25 +4,36 @@
 #include "save_game.h"
 #include "error_codes.h"
 
-// static void draw_score(resources res);
-
-// void best_score(){
-//     //draw_scores();
-//     return;
-// }
-// static void draw_score(resources res){
-//     BeginDrawing();
-//         ClearBackground(BLACK);
-//         DrawTextEx(res.vocaloid, "Best player's scores", (Vector2){80.0,40.0}, 40, 2, HATSUNE_PINK);
-//         for(int i = 0; i < 10; i++){
-//             //todo lista
-//         }
-//     EndDrawing();
-//     return;
-// }
+static void draw_scores(resources res, SCORE_RANK_ELEM* gamers);
 static int get_player_score(SAVE *restrict save_data, SCORE_RANK_ELEM *restrict player, bool reset_sig);
 static int add_to_list(SCORE_RANK_ELEM *restrict rank_list, int short number_of_elements, SCORE_RANK_ELEM player);
 static int shift_down_list(SCORE_RANK_ELEM *restrict rank_list, int index, int number_of_elements);
+
+void best_score(resources res, SAVE* data){
+    SCORE_RANK_ELEM gamers[10];
+    load_save_game(save_file, &data);
+    get_best_scores(data, gamers, 10);
+    draw_scores(res, gamers);
+    return;
+}
+static void draw_scores(resources res, SCORE_RANK_ELEM* gamers){
+    while(!WindowShouldClose() && GetKeyPressed() != KEY_TAB){
+        BeginDrawing();
+            ClearBackground(BLACK);
+            DrawTextEx(res.vocaloid, "Best players' scores", (Vector2){(float)(1600 - MeasureText("Best players' scores", 56))/2,40.0}, 56, 2, WHITE);
+        if(gamers->score == -1){
+            DrawTextEx(res.vocaloid, "NO WINNERS HERE ):", (Vector2) {(float)(1600 - MeasureText("NO WINNERS HERE ):", 56))/2, (840 - 56)/2}, 56, 2, WHITE);
+        }
+        else{
+            for(int i = 0; gamers[i].score != -1 && i < 10; i++){
+                DrawTextEx(res.vocaloid, gamers[i].name, (Vector2){20, (float) (40*i)}, 20, 2, WHITE);
+                DrawTextEx(res.vocaloid, TextFormat("%d", gamers[i].score), (Vector2){100, (float) (40*i)}, 56, 2, WHITE);
+            }
+        }
+            EndDrawing();
+    }
+    return; 
+}
 
 int get_best_scores(SAVE *restrict save_data, SCORE_RANK_ELEM *restrict rank_list, int short number_of_elements)
 {

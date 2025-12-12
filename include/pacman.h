@@ -14,12 +14,13 @@ typedef struct pacman{
     bool hit_wall;          //true = pacman bateu na parede; false = pacman n bateu na parede
     bool is_dead;           //true = pacman morto; false = pacman n esta morto
     unsigned char lives;    //quantidade de vidas que o pacman possui no momemento
+    unsigned int score;     //pontuação do pacman
 }pacman;
 
 //funções de movimento
 void user_input(pacman* p, char* map);                  //recebe o input do usuário e armazena no buffer p->key
 void user_key(pacman* p, char* map);                    //usa o buffer armazenado par movimentar continuamente o pacman
-void eat_pellet(pacman* p, char* map, unsigned int* score, unsigned short int* total_pellets, float* power_time);  //desaparece com os pellets
+void eat_pellet(pacman* p, char* map, unsigned short int* total_pellets, float* power_time);  //desaparece com os pellets
 //funções sobre textura
 void draw_pacman(pacman *p);                            //desenha o pacman no mapa
 int load_miku(pacman* p);                               //faz o load da textura na gpu

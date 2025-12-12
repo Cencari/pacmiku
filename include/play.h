@@ -27,10 +27,10 @@ typedef struct map_objects{
     Texture2D scallion;
 } map_objects;
 
-void loadsprites(map_objects* obj);
-void unloadsprites(map_objects* obj);
-void close_game(pacman* p, map_objects* obj, ghost* g);
-int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj);
-void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj);
+void loadsprites(map_objects* obj);                                                                             //armazena as outras funções de loading
+void unloadsprites(map_objects* obj);                                                                           //armazena as outras funções de unloading
+void close_game(pacman* p, map_objects* obj, ghost* g);                                                         //fecha o app raylib
+int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, SAVE* data, RECORD* user);        //função em que roda o jogo pacman
+void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, SAVE* data, RECORD* user); //repete a chamada do game
 
 #endif

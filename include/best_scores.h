@@ -5,6 +5,7 @@
 #include "save_game.h"
 #define WINDOW_WIDTH 1600
 #define WINDOW_HEIGHT 840
+#define save_file "data/save"
 
 struct score_element
 {
@@ -14,7 +15,7 @@ struct score_element
 
 typedef struct score_element SCORE_RANK_ELEM;
 
-void best_score(resources res);
+void best_score(resources res, SAVE* data);
 int get_best_scores(SAVE *restrict save_data, SCORE_RANK_ELEM *restrict rank_list, int short number_of_elements);
 
 #endif

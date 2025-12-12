@@ -21,7 +21,7 @@ struct record_data
     unsigned int wins_count;
 
     unsigned int max_score;
-    unsigned int mean_score;
+    unsigned int current_score;
 
     unsigned char life_count;
 };

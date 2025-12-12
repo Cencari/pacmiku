@@ -4,25 +4,23 @@
 #include <stdio.h>
 #include "error_codes.h"
 
-#define MOVE_INTERVAL 0.25f
-
 static unsigned short count_pellets(char* map, unsigned short* total_pellets);
 static int find_ini_pos(char* map, pacman* p, ghost* g);
 static void draw_stationary(char* map, map_objects* obj);
 static void draw_score(unsigned int score);
 static void draw_caption(map_objects obj, Font vocaloid, pacman* pacmiku);
-static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned int score);
-static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, char* map, ghost* ghost_entity);
-static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, ghost* ghost_entity, float power_time);
+static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, SAVE* data, RECORD* user);
+static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, char* map, ghost* ghost_entity);
+static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, ghost* ghost_entity, float power_time);
 static bool check_collision(Vector2 p1, Vector2 p2);
 static void check_portal(Vector2* position, char* map);
 
-int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
+int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, SAVE* data, RECORD* user){
     pacmiku->key = 0;                               //buffer que guarda a tecla do usuario
     pacmiku->hit_wall = true;                       //booleano que sinaliza se o pacman bateu em uma parede
-    pacmiku->is_dead = false;                       
+    pacmiku->is_dead = false;
+    pacmiku->score = 0;
     unsigned short int total_pellets = 0;           //total de pellets do mapa
-    unsigned int score = 0;
     float time_accumulator = 0.0f;
     float power_time = 0.0f;
     bool game_over = false;
@@ -38,17 +36,15 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         ghost_entity[i].key = 0;        //inicializa a movimentação dos fantasmas
     }
     while(!WindowShouldClose()){
-        if(!pacmiku->is_dead && !game_over)
-            user_input(pacmiku, map);
+        if(!pacmiku->is_dead && !game_over) { user_input(pacmiku, map); }
         time_accumulator += GetFrameTime();
         if (time_accumulator >= MOVE_INTERVAL && !pacmiku->is_dead)
         {
-            if(pacmiku->hit_wall == false && !game_over)
-                user_key(pacmiku, map);
-            for (int i = 0; i < 4; i++) { //pacmiku encontra fantasma?
+            if(pacmiku->hit_wall == false && !game_over) { user_key(pacmiku, map); }
+            for (int i = 0; i < 4; i++) {
                 if (check_collision(pacmiku->position, ghost_entity[i].position)) {
                         if (power_time > 0) {
-                            score += 100;
+                            pacmiku->score += 200;
                             ghost_entity[i].position = ghost_entity[i].ini_pos;
                         }
                         else if (pacmiku->lives > 0){
@@ -70,40 +66,18 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
                 if (power_time < 0.0f)
                     power_time = 0.0f; 
             }
-            eat_pellet(pacmiku, map, &score, &total_pellets, &power_time);
+            eat_pellet(pacmiku, map, &total_pellets, &power_time);
             if (total_pellets == 0)
                 game_over = true;
             for(int i = 0; i < 4; i++)
             {
-                if (!pacmiku->is_dead || !game_over) 
-                    ghost_mov(&ghost_entity[i], map);
+                if (!pacmiku->is_dead || !game_over) { ghost_mov(&ghost_entity[i], map); }
                 check_portal(&ghost_entity[i].position, map);
-            }
-            if (!pacmiku->is_dead && !game_over){ //fantasma encontra pacmiku?
-                for (int i = 0; i < 4; i++) {
-                    if (check_collision(pacmiku->position, ghost_entity[i].position)){
-                        if(power_time > 0){
-                            score += 100;
-                            ghost_entity[i].position = ghost_entity[i].ini_pos;
-                        }
-                        else if(pacmiku->lives > 0){
-                            pacmiku->lives--;
-                            pacmiku->position = pacmiku->ini_pos;
-                            pacmiku->key = 0;
-                            for(int j = 0; j <4; j++)
-                                ghost_entity[j].position = ghost_entity[j].ini_pos;
-                            pacmiku->is_dead = true;
-                        }
-                        if (pacmiku->lives == 0)
-                            game_over = true;
-                        break;
-                    }
-                }
             }
             time_accumulator -= MOVE_INTERVAL;
         }
         if(GetKeyPressed() == KEY_TAB && !pacmiku->is_dead){
-            switch (menu_pause(map, res, pacmiku, ghost_entity, obj, score))
+            switch (menu_pause(map, res, pacmiku, ghost_entity, obj, data, user))
             {
             case 0:
                 return 1;
@@ -113,6 +87,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             case 2:
                 break;
             case 3:
+                
                 break;
             case 4:
                 break;
@@ -121,7 +96,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             }
         }
         BeginDrawing();
-            draw_game(pacmiku, obj, res, map, score, ghost_entity, power_time);
+            draw_game(pacmiku, obj, res, map, ghost_entity, power_time);
             if (pacmiku->is_dead && !game_over) {
                 DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 150}); // Sombra
                 DrawTextEx(res->vocaloid, "OH NO!", (Vector2){600, 350}, 80, 2, RED);
@@ -133,7 +108,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
                     DrawTextEx(res->vocaloid, "GAME OVER", (Vector2){450, 300}, 100, 2, RED);
                 else
                     DrawTextEx(res->vocaloid, "YOU WIN!", (Vector2){500, 300}, 100, 2, HATSUNE_PINK);
-                DrawTextEx(res->vocaloid, TextFormat("FINAL SCORE: %d", score), (Vector2){550, 450}, 40, 2, WHITE);
+                DrawTextEx(res->vocaloid, TextFormat("FINAL SCORE: %d", pacmiku->score), (Vector2){550, 450}, 40, 2, WHITE);
                 DrawTextEx(res->vocaloid, "Press ENTER to exit", (Vector2){550, 520}, 40, 2, WHITE);
             }
 
@@ -253,11 +228,11 @@ void close_game(pacman* p, map_objects* obj, ghost* g){
     exit(1);
 }
 
-void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
+void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, SAVE* data, RECORD* user){
     int num = 0;
     while (num == 0)
     {
-        num = game(map, res, pacmiku, ghost_entity, obj);
+        num = game(map, res, pacmiku, ghost_entity, obj, data, user);
         unload_map(&map);
         load_map("mapas/mapa1.txt",&map);
     }
@@ -266,7 +241,7 @@ void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity,
     }
 }
 
-static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned int score){
+static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, SAVE* data, RECORD* user){
     Rectangle menu_button[5];
     unsigned char selected = 5;
 
@@ -278,54 +253,60 @@ static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_e
         }
         
     while(!WindowShouldClose()){
-        if(CheckCollisionPointRec(GetMousePosition(), menu_button[0])){
+        if(CheckCollisionPointRec(GetMousePosition(), menu_button[0])){     //new game
             selected = 0;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                create_record(&user, user->player_name);
                 return 0;
             }
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[1])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[1])){//load game
             selected = 1;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-                SAVE* save_data;
-                load_save_game(save_file, &save_data);
-                //to do
+                bool check_name = 0;
+                name_exist(data->list->head,user->player_name, &check_name);
+                if(check_name){
+                    retrive_data(data, user->player_name, user);
+                }
+                else{
+                    while(!WindowShouldClose() && GetKeyPressed() != KEY_TAB){
+                        BeginDrawing();
+                        ClearBackground(BLUE);
+                        DrawTextEx(res->vocaloid, "You didn't save yet dummie", (Vector2) {(float)(WINDOW_WIDTH - MeasureText("You didn't save yet dummie", 56))/2, 380}, 56, 2, HATSUNE_PINK);
+                        EndDrawing();
+                    }
+                }
                 return 1;
             }
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[2])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[2])){//save game
             selected = 2;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-                /*
-                RECORD game_data;
-                game_data.life_count = pacmiku->lives;
-                game_data.max_score = score;
-                SAVE* save_data;
-                update_save(save_file, save_data, game_data); 
-                unload_save_game(save_file, &save_data);
-                */
-                //to do
+                user->life_count = pacmiku->lives;
+                if(user->max_score < pacmiku->score) { user->max_score = pacmiku->score;}
+                user->current_score = pacmiku->score;
+                user->plays_count;
+                user->wins_count;
+                update_save(save_file, data, *user);
             }
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[3])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[3])){//exit
             selected = 3;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || GetKeyPressed() == KEY_Q){
                 unload_map(&map);
                 close_game(pacmiku, obj, ghost_entity);
             }
-            //to do
         }
-        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[4])){
+        else if(CheckCollisionPointRec(GetMousePosition(), menu_button[4])){//return
             selected = 4;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-            //to do
                 return 4;
             }
         }
         else {
             selected = 5;
         }
-        draw_menu_pause(selected, menu_button, res, pacmiku, obj, score, map, ghost_entity);
+        draw_menu_pause(selected, menu_button, res, pacmiku, obj, map, ghost_entity);
     }
     close_game(pacmiku, obj, ghost_entity);
     return 0;
@@ -335,10 +316,10 @@ static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_e
     return 0;
 }*/
 
-static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, unsigned int score, char* map, ghost* ghost_entity){
+static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, resources* res, pacman* pacmiku, map_objects* obj, char* map, ghost* ghost_entity){
     BeginDrawing();
             ClearBackground(BLACK);
-            draw_game(pacmiku, obj, res, map, score, ghost_entity, 0.0f);
+            draw_game(pacmiku, obj, res, map, ghost_entity, 0.0f);
             DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 128});
             for(int i = 0; i < 5; i++){
                 if(i == selected) continue;
@@ -354,13 +335,13 @@ static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, reso
     EndDrawing();
 }
 
-static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, ghost* ghost_entity, float power_time){
+static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, ghost* ghost_entity, float power_time){
     ClearBackground(BLACK);
     draw_stationary(map, obj);
     draw_pacman(pacmiku);
     for (int i = 0; i < 4; i++)
      draw_ghost(&ghost_entity[i], power_time);   
-    draw_score(score);
+    draw_score(pacmiku->score);
     draw_caption(*obj, res->vocaloid, pacmiku);
 }
 
