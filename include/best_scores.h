@@ -3,10 +3,12 @@
 
 #include "defines.h"
 #include "save_game.h"
+#include "utils.h"
+
 #define WINDOW_WIDTH 1600
 #define WINDOW_HEIGHT 840
 
-struct scores_list
+struct score_list
 {
   char name[MAX_NAME_SIZE];
   int score;
