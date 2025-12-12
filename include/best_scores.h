@@ -1,7 +1,7 @@
 #ifndef BEST_SCORES_H
 #define BEST_SCORES_H
 
-#include "defines.h"
+#include "play.h"
 #include "save_game.h"
 #define WINDOW_WIDTH 1600
 #define WINDOW_HEIGHT 840
