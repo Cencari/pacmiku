@@ -107,7 +107,6 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
                 pacmiku->is_dead = false;
             time_accumulator = 0.0f;
         }
-        
         if (game_over) {
             if (IsKeyPressed(KEY_ENTER)){
                 if(total_pellets == 0)
@@ -116,7 +115,6 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             }
         }
     }
-    close_game(pacmiku, obj, ghost_entity);
     return 0;
 }
 
@@ -246,22 +244,57 @@ void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity,
     int load_map_status = 0;
     char map_file_name[100];
     unsigned int score = 0;
+    bool completed_all_levels = false;
 
-    do{
+    while(!WindowShouldClose() && !completed_all_levels){
         snprintf(map_file_name, sizeof(map_file_name), "maps/mapa%d.txt", level);
         load_map_status = load_map(map_file_name, &map);
+        
         if(load_map_status != 0){
-            result = load_map_status;
-            break;
+            if(load_map_status == ENOENT){
+                completed_all_levels = true;
+                break;
+            } else {
+                result = load_map_status;
+                break;
+            }
         }
-        pacmiku->is_dead = false;
+        pacmiku->is_dead =false;
         result = game(map, res, pacmiku, ghost_entity, obj, &score);
         unload_map(&map);
-        if(result == 2)
+        if(result == 2){
             level++;
-    } while (result == 2);
-    if(result == EFILEFORM)
+            pacmiku->position = pacmiku->ini_pos;
+            for(int i = 0; i < 4; i++)
+                ghost_entity[i].position = ghost_entity[i].ini_pos;
+        } else if(result == 1)
+            break;
+    }
+        if(completed_all_levels){
+        bool exit_final_screen = false;
+        
+        while(!WindowShouldClose() && !exit_final_screen) {
+            BeginDrawing();
+                ClearBackground(BLACK);
+                DrawTextEx(res->vocaloid, "CONGRATS, MIKU!", 
+                          (Vector2){350, 250}, 60, 2, HATSUNE_PINK);
+                          DrawTextEx(res->vocaloid, "YOU REALLY BEAT ME", 
+                          (Vector2){300, 320}, 60, 2, HATSUNE_PINK);
+                DrawTextEx(res->vocaloid, TextFormat("final score: %d", score), 
+                          (Vector2){550, 420}, 40, 2, WHITE);
+                DrawTextEx(res->vocaloid, "Press ENTER to exit", 
+                          (Vector2){500, 500}, 30, 2, WHITE);
+            EndDrawing();
+            
+            if (IsKeyPressed(KEY_ENTER)) {
+                exit_final_screen = true;
+            }
+        }
+    }
+    else if(result == EFILEFORM){
         draw_error_print(EFILEFORM);
+    }
+    return;
 }
 
 static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned int* score){
