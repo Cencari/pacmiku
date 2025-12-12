@@ -53,29 +53,9 @@ int main(void){
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[0])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-            while(!WindowShouldClose()){
-                if(CheckCollisionPointRec(GetMousePosition(), (Rectangle){400, 400, 160, 40})){
-                    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-                        register_name = true;
-                        break;
-                    }
-                }
-                if(CheckCollisionPointRec(GetMousePosition(), (Rectangle){1200, 400, 160, 40})){
-                    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-                        break;
-                    }
-                }
-                BeginDrawing();
-                    ClearBackground(BLACK);
-                    DrawTextEx(res.vocaloid, "Do you want to register your name?", (Vector2) {(float)(1600 - MeasureText("Do you want to register your name?", 56))/2,120.0}, 56, 2, WHITE);
-                    DrawTextEx(res.vocaloid, "Yes", (Vector2) {400, 400}, 40, 2, WHITE);
-                    DrawTextEx(res.vocaloid, "No", (Vector2) {1200, 400}, 40, 2, WHITE);
-                EndDrawing();
-            }
-            if(register_name){
-                name_selection(temp_name, MAX_NAME_SIZE, res);
-                create_record(&user, temp_name);
-            }
+            pacmiku.lives = 3;
+            pacmiku.is_dead = false;
+            pacmiku.key = 0;
             if(selected_map){
                 game_while(map, &res, &pacmiku, ghost_entity, &obj, data, user);
             }
