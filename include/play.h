@@ -30,7 +30,6 @@ typedef struct map_objects{
 void loadsprites(map_objects* obj);
 void unloadsprites(map_objects* obj);
 void close_game(pacman* p, map_objects* obj, ghost* g);
-int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned int* score);
-void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj);
+void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, RECORD* user, SAVE* data);
 
 #endif
