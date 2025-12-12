@@ -15,6 +15,7 @@ static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, reso
 static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, ghost* ghost_entity, float power_time);
 static bool check_collision(Vector2 p1, Vector2 p2);
 static void check_portal(Vector2* position, char* map);
+static void handle_ghost_collision(pacman* pacmiku, ghost* ghost_entity, unsigned int* score, float power_time, bool* game_over);
 
 int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     pacmiku->key = 0;                               //buffer que guarda a tecla do usuario
@@ -44,25 +45,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         {
             if(pacmiku->hit_wall == false && !game_over)
                 user_key(pacmiku, map);
-            for (int i = 0; i < 4; i++) { //pacmiku encontra fantasma?
-                if (check_collision(pacmiku->position, ghost_entity[i].position)) {
-                        if (power_time > 0) {
-                            score += 100;
-                            ghost_entity[i].position = ghost_entity[i].ini_pos;
-                        }
-                        else if (pacmiku->lives > 0){
-                        pacmiku->lives--;
-                        pacmiku->position = pacmiku->ini_pos;
-                        pacmiku->key = 0; 
-                        for(int j = 0; j < 4; j++)
-                            ghost_entity[j].position = ghost_entity[j].ini_pos;
-                        pacmiku->is_dead = true;
-                    } 
-                    if (pacmiku->lives == 0)
-                        game_over = true;
-                    break;
-                }
-            }
+            handle_ghost_collision(pacmiku, ghost_entity, &score, power_time, &game_over);
             check_portal(&pacmiku->position, map);
             if (power_time > 0.0f) {
                 power_time -= MOVE_INTERVAL; 
@@ -78,27 +61,8 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
                     ghost_mov(&ghost_entity[i], map);
                 check_portal(&ghost_entity[i].position, map);
             }
-            if (!pacmiku->is_dead && !game_over){ //fantasma encontra pacmiku?
-                for (int i = 0; i < 4; i++) {
-                    if (check_collision(pacmiku->position, ghost_entity[i].position)){
-                        if(power_time > 0){
-                            score += 100;
-                            ghost_entity[i].position = ghost_entity[i].ini_pos;
-                        }
-                        else if(pacmiku->lives > 0){
-                            pacmiku->lives--;
-                            pacmiku->position = pacmiku->ini_pos;
-                            pacmiku->key = 0;
-                            for(int j = 0; j <4; j++)
-                                ghost_entity[j].position = ghost_entity[j].ini_pos;
-                            pacmiku->is_dead = true;
-                        }
-                        if (pacmiku->lives == 0)
-                            game_over = true;
-                        break;
-                    }
-                }
-            }
+            if (!pacmiku->is_dead && !game_over) //fantasma encontra pacmiku?
+                handle_ghost_collision(pacmiku, ghost_entity, &score, power_time, &game_over);
             time_accumulator -= MOVE_INTERVAL;
         }
         if(GetKeyPressed() == KEY_TAB && !pacmiku->is_dead){
@@ -150,6 +114,32 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     }
     close_game(pacmiku, obj, ghost_entity);
     return 0;
+}
+
+static void handle_ghost_collision(pacman* pacmiku, ghost* ghost_entity, unsigned int* score, float power_time, bool* game_over){
+    for (int i = 0; i < 4; i++) {
+        if (check_collision(pacmiku->position, ghost_entity[i].position)){
+            if(power_time > 0){
+                score += 100;
+                ghost_entity[i].position = ghost_entity[i].ini_pos;
+            }
+            else if(pacmiku->lives > 0){
+                pacmiku->lives--;
+                if (*score >= 200)
+                    *score -=200;
+                else
+                    *score = 0;
+                pacmiku->position = pacmiku->ini_pos;
+                pacmiku->key = 0;
+                for(int j = 0; j <4; j++)
+                    ghost_entity[j].position = ghost_entity[j].ini_pos;
+                pacmiku->is_dead = true;
+            }
+            if (pacmiku->lives == 0)
+                *game_over = true;
+            break;
+        }
+    }
 }
 
 void loadsprites(map_objects* obj){
