@@ -226,16 +226,10 @@ static int find_ini_pos(char* map, pacman* p, ghost* g){
 
 static unsigned short count_pellets(char* map, unsigned short* total_pellets){
     for (int i = 0; i < MAX_ROWS; i++)
-    {
-        for (int j = 0; j < MAX_COLUMNS; j++)
-        {
+        for (int j = 0; j < MAX_COLUMNS; j++){
             if(*( map + (j) + MAX_COLUMNS * (i)) == '.') (*total_pellets)++;
+            if(*( map + (j) + MAX_COLUMNS * (i)) == 'o') (*total_pellets)++;
         }
-        
-    }
-    if(*total_pellets == 0){
-        return EFILEFORM;
-    }
     return 0;
 }
 
@@ -256,10 +250,11 @@ void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity,
     do{
         snprintf(map_file_name, sizeof(map_file_name), "maps/mapa%d.txt", level);
         load_map_status = load_map(map_file_name, &map);
-        if(load_status != 0){
-            result = load_status;
+        if(load_map_status != 0){
+            result = load_map_status;
             break;
         }
+        pacmiku->is_dead = false;
         result = game(map, res, pacmiku, ghost_entity, obj);
         unload_map(&map);
         if(result == 2)

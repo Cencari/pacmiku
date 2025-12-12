@@ -45,7 +45,9 @@ int main(void){
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[0])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-            
+            pacmiku.lives = 3;
+            pacmiku.is_dead = false;
+            pacmiku.key = 0;
             if(selected_map){
                 game_while(map, &res, &pacmiku, ghost_entity, &obj);
             }
