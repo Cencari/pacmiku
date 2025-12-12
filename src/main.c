@@ -10,7 +10,7 @@
 #include "save_game.h"
 #include "best_scores.h"
 
-#define save_file "data/save"
+void name_selection(char* name_buffer, int max_size, resources res);
 
 int main(void){
     //abre a janela do jogo
@@ -25,6 +25,14 @@ int main(void){
     map_objects obj;
     char* map = NULL;
     bool selected_map = false;
+    bool register_name = false;
+
+    SAVE* data = NULL;
+    RECORD* user = NULL;
+
+    char temp_name[MAX_NAME_SIZE] = {0};
+
+    load_save_game(save_file, &data);
 
     load_miku(&pacmiku);
     load_ghosts(ghost_entity);
@@ -49,11 +57,11 @@ int main(void){
             pacmiku.is_dead = false;
             pacmiku.key = 0;
             if(selected_map){
-                game_while(map, &res, &pacmiku, ghost_entity, &obj);
+                game_while(map, &res, &pacmiku, ghost_entity, &obj, data, user);
             }
                 else{
                 load_map("maps/mapa1.txt", &map);
-                game_while(map, &res, &pacmiku, ghost_entity, &obj);
+                game_while(map, &res, &pacmiku, ghost_entity, &obj, data, user);
             }
         }
     }
@@ -71,8 +79,7 @@ int main(void){
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[2])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-            //best_score();
-            break;
+            best_score(res, data);
         }
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[3])){
@@ -98,3 +105,41 @@ int main(void){
     
     return 0;
 }
+
+void name_selection(char* name_buffer, int max_size, resources res){
+    name_buffer[0] = '\0'; 
+
+    while(!WindowShouldClose()){
+        int key = GetCharPressed();
+        while (key > 0) {
+            if ((key >= 32) && (key <= 125) && ((int)strlen(name_buffer) < max_size - 1)) {
+                name_buffer[strlen(name_buffer)] = (char)key;
+                name_buffer[strlen(name_buffer) + 1] = '\0';
+            }
+            key = GetCharPressed();
+        }
+
+        if (IsKeyPressed(KEY_BACKSPACE)) {
+            if (strlen(name_buffer) > 0) {
+                name_buffer[strlen(name_buffer) - 1] = '\0';
+            }
+        }
+
+        if (IsKeyPressed(KEY_ENTER)) {
+            if(strlen(name_buffer) > 0) break; 
+        }
+        BeginDrawing();
+            ClearBackground(BLACK);
+            DrawRectangleRounded((Rectangle){(WINDOW_WIDTH - 600)/2, 380, 600, 200}, (float) 0.1, 10, PINK);
+            const char* title = "Digite o seu nome";
+            Vector2 titleSize = MeasureTextEx(res.vocaloid, title, 42, 2);
+            DrawTextEx(res.vocaloid, title, (Vector2) {(WINDOW_WIDTH - titleSize.x)/2, 400}, 42, 2, WHITE);
+            Vector2 nameSize = MeasureTextEx(res.vocaloid, name_buffer, 40, 2);
+            DrawTextEx(res.vocaloid, name_buffer, (Vector2) {(WINDOW_WIDTH - nameSize.x)/2, 480}, 40, 2, WHITE);
+            DrawText(TextFormat("%d/%d", strlen(name_buffer), max_size - 1), 
+                     (WINDOW_WIDTH + 600)/2 - 60, 550, 20, DARKGRAY);
+
+        EndDrawing();
+    }
+}
+

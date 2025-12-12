@@ -10,7 +10,7 @@
 #include "error_codes.h"
 
 //Macros
-#define MAX_NAME_SIZE 64
+#define MAX_NAME_SIZE 10
 
 //Tipos de Dados compostos
 struct record_data
@@ -21,7 +21,7 @@ struct record_data
     unsigned int wins_count;
 
     unsigned int max_score;
-    unsigned int mean_score;
+    unsigned int current_score;
 
     unsigned char life_count;
 };
