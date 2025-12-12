@@ -3,7 +3,8 @@
 #include <raylib.h>
 #include <stdio.h>
 #include "error_codes.h"
-#include "defines.h"
+
+#define MOVE_INTERVAL 0.25f
 
 static unsigned short count_pellets(char* map, unsigned short* total_pellets);
 static int find_ini_pos(char* map, pacman* p, ghost* g);
@@ -19,7 +20,7 @@ static void check_portal(Vector2* position, char* map);
 int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     pacmiku->key = 0;                               //buffer que guarda a tecla do usuario
     pacmiku->hit_wall = true;                       //booleano que sinaliza se o pacman bateu em uma parede
-    pacmiku->is_dead = false;
+    pacmiku->is_dead = false;                       
     unsigned short int total_pellets = 0;           //total de pellets do mapa
     unsigned int score = 0;
     float time_accumulator = 0.0f;
@@ -37,15 +38,17 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         ghost_entity[i].key = 0;        //inicializa a movimentação dos fantasmas
     }
     while(!WindowShouldClose()){
-        if(!pacmiku->is_dead && !game_over) { user_input(pacmiku, map); }
+        if(!pacmiku->is_dead && !game_over)
+            user_input(pacmiku, map);
         time_accumulator += GetFrameTime();
         if (time_accumulator >= MOVE_INTERVAL && !pacmiku->is_dead)
         {
-            if(pacmiku->hit_wall == false && !game_over) { user_key(pacmiku, map); }
-            for (int i = 0; i < 4; i++) {
+            if(pacmiku->hit_wall == false && !game_over)
+                user_key(pacmiku, map);
+            for (int i = 0; i < 4; i++) { //pacmiku encontra fantasma?
                 if (check_collision(pacmiku->position, ghost_entity[i].position)) {
                         if (power_time > 0) {
-                            score += 200;
+                            score += 100;
                             ghost_entity[i].position = ghost_entity[i].ini_pos;
                         }
                         else if (pacmiku->lives > 0){
@@ -72,8 +75,30 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
                 game_over = true;
             for(int i = 0; i < 4; i++)
             {
-                if (!pacmiku->is_dead || !game_over) { ghost_mov(&ghost_entity[i], map); }
+                if (!pacmiku->is_dead || !game_over) 
+                    ghost_mov(&ghost_entity[i], map);
                 check_portal(&ghost_entity[i].position, map);
+            }
+            if (!pacmiku->is_dead && !game_over){ //fantasma encontra pacmiku?
+                for (int i = 0; i < 4; i++) {
+                    if (check_collision(pacmiku->position, ghost_entity[i].position)){
+                        if(power_time > 0){
+                            score += 100;
+                            ghost_entity[i].position = ghost_entity[i].ini_pos;
+                        }
+                        else if(pacmiku->lives > 0){
+                            pacmiku->lives--;
+                            pacmiku->position = pacmiku->ini_pos;
+                            pacmiku->key = 0;
+                            for(int j = 0; j <4; j++)
+                                ghost_entity[j].position = ghost_entity[j].ini_pos;
+                            pacmiku->is_dead = true;
+                        }
+                        if (pacmiku->lives == 0)
+                            game_over = true;
+                        break;
+                    }
+                }
             }
             time_accumulator -= MOVE_INTERVAL;
         }

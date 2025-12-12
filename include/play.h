@@ -6,7 +6,26 @@
 #include "pacman.h"
 #include "save_game.h"
 #include "error_codes.h"
-#include "defines.h"
+
+#define HATSUNE_PINK (Color) {252, 79, 184, 255}
+#define MOVE_INTERVAL 0.25f
+#define save_file "data/save"
+#define WINDOW_WIDTH 1600
+#define WINDOW_HEIGHT 840
+
+typedef struct resources
+{
+    Font vocaloid;
+    Texture2D menu_button;
+} resources;
+
+typedef struct map_objects{
+    Texture2D wall;
+    Texture2D pellet;
+    Texture2D power_pellet;
+    Texture2D portal;
+    Texture2D scallion;
+} map_objects;
 
 void loadsprites(map_objects* obj);
 void unloadsprites(map_objects* obj);

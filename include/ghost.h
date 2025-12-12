@@ -14,7 +14,6 @@
 
 #include "error_codes.h"
 #include "load_map.h"
-#include "defines.h"
 
 
 #define RIGHT 0
@@ -22,6 +21,14 @@
 #define LEFT 2
 #define UP 3
 #define STOP 4
+
+typedef struct ghost{
+    Vector2 position;
+    Vector2 ini_pos;
+    Texture2D tex[4];
+    int key;
+    bool hit_wall;
+}ghost;
 
 
 void unload_ghost_sprites(ghost* ghosts);
