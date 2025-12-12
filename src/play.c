@@ -28,16 +28,13 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
     float power_time = 0.0f;
     bool game_over = false;
 
-    if(find_ini_pos(map, pacmiku, ghost_entity) == EFILEFORM){
+    if(find_ini_pos(map, pacmiku, ghost_entity) == EFILEFORM)
         return EFILEFORM;
-    }
-    if(count_pellets(map, &total_pellets) == EFILEFORM){
+    if(count_pellets(map, &total_pellets) == EFILEFORM)
         return EFILEFORM;
-    }
     
-    for(int i = 0; i < 4; i++){
+    for(int i = 0; i < 4; i++)
         ghost_entity[i].key = 0;        //inicializa a movimentação dos fantasmas
-    }
     while(!WindowShouldClose()){
         if(!pacmiku->is_dead && !game_over)
             user_input(pacmiku, map);
@@ -88,17 +85,21 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             draw_game(pacmiku, obj, res, map, score, ghost_entity, power_time);
             if (pacmiku->is_dead && !game_over) {
                 DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 150}); // Sombra
-                DrawTextEx(res->vocaloid, "OH NO!", (Vector2){600, 350}, 80, 2, RED);
+                DrawTextEx(res->vocaloid, "NOT TODAY, MIKU!", (Vector2){600, 350}, 80, 2, RED);
                 DrawTextEx(res->vocaloid, "Press ENTER to continue", (Vector2){500, 450}, 40, 2, WHITE);
             }
             if (game_over) {
                 DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 200});
                 if (pacmiku->lives == 0)
                     DrawTextEx(res->vocaloid, "GAME OVER", (Vector2){450, 300}, 100, 2, RED);
-                else
+                if (pacmiku->lives > 0) {
                     DrawTextEx(res->vocaloid, "YOU WIN!", (Vector2){500, 300}, 100, 2, HATSUNE_PINK);
+                    DrawTextEx(res->vocaloid, "Press ENTER to the NEXT LEVEL", (Vector2){500, 450}, 40, 2, WHITE);
+                }
+                else {
                 DrawTextEx(res->vocaloid, TextFormat("FINAL SCORE: %d", score), (Vector2){550, 450}, 40, 2, WHITE);
                 DrawTextEx(res->vocaloid, "Press ENTER to exit", (Vector2){550, 520}, 40, 2, WHITE);
+                }
             }
 
         EndDrawing();       
@@ -109,8 +110,11 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         }
         
         if (game_over) {
-            if (IsKeyPressed(KEY_ENTER))
+            if (IsKeyPressed(KEY_ENTER)){
+                if(total_pellets == 0)
+                    return 2;
                 return 1; //retorna para o menu inicial
+            }
         }
     }
     close_game(pacmiku, obj, ghost_entity);
@@ -244,16 +248,25 @@ void close_game(pacman* p, map_objects* obj, ghost* g){
 }
 
 void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
-    int num = 0;
-    while (num == 0)
-    {
-        num = game(map, res, pacmiku, ghost_entity, obj);
+    int level = 1;
+    int result = 1;
+    int load_map_status = 0;
+    char map_file_name[100];
+
+    do{
+        snprintf(map_file_name, sizeof(map_file_name), "maps/mapa%d.txt", level);
+        load_map_status = load_map(map_file_name, &map);
+        if(load_status != 0){
+            result = load_status;
+            break;
+        }
+        result = game(map, res, pacmiku, ghost_entity, obj);
         unload_map(&map);
-        load_map("mapas/mapa1.txt",&map);
-    }
-    if(num == EFILEFORM){
-        //to do
-    }
+        if(result == 2)
+            level++;
+    } while (result == 2);
+    if(result == EFILEFORM)
+        draw_error_print(EFILEFORM);
 }
 
 static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, unsigned int score){
