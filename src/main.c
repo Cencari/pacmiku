@@ -8,8 +8,9 @@
 #include "pacman.h"
 #include "ghost.h"
 #include "save_game.h"
-#include "defines.h"
 #include "best_scores.h"
+
+#define save_file "data/save"
 
 int main(void){
     //abre a janela do jogo

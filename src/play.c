@@ -3,7 +3,8 @@
 #include <raylib.h>
 #include <stdio.h>
 #include "error_codes.h"
-#include "defines.h"
+
+#define MOVE_INTERVAL 0.25f
 
 static unsigned short count_pellets(char* map, unsigned short* total_pellets);
 static int find_ini_pos(char* map, pacman* p, ghost* g);
@@ -20,7 +21,7 @@ static void handle_ghost_collision(pacman* pacmiku, ghost* ghost_entity, unsigne
 int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     pacmiku->key = 0;                               //buffer que guarda a tecla do usuario
     pacmiku->hit_wall = true;                       //booleano que sinaliza se o pacman bateu em uma parede
-    pacmiku->is_dead = false;
+    pacmiku->is_dead = false;                       
     unsigned short int total_pellets = 0;           //total de pellets do mapa
     unsigned int score = 0;
     float time_accumulator = 0.0f;
