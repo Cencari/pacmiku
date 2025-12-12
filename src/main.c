@@ -23,6 +23,7 @@ int main(void){
     ghost ghost_entity[4];
     map_objects obj;
     char* map = NULL;
+    char map_path[MAX_FILEPATH_SIZE];
     bool selected_map = false;
 
     load_miku(&pacmiku);
@@ -44,6 +45,7 @@ int main(void){
     }
     if(CheckCollisionPointRec(GetMousePosition(), menu_buttons[0])){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+<<<<<<< Updated upstream
             
             if(selected_map){
                 game_while(map, &res, &pacmiku, ghost_entity, &obj);
@@ -51,6 +53,43 @@ int main(void){
                 else{
                 load_map("maps/mapa1.txt", &map);
                 game_while(map, &res, &pacmiku, ghost_entity, &obj);
+=======
+            while(!WindowShouldClose()){
+                if(CheckCollisionPointRec(GetMousePosition(), (Rectangle){400, 400, 160, 40})){
+                    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                        register_name = true;
+                        break;
+                    }
+                }
+                if(CheckCollisionPointRec(GetMousePosition(), (Rectangle){1200, 400, 160, 40})){
+                    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                        register_name = false;
+                        break;
+                    }
+                }
+                BeginDrawing();
+                    ClearBackground(BLACK);
+                    DrawRectangleRounded((Rectangle){300, 400, 200, 65}, 10, 10, PINK);
+                    DrawRectangleRounded((Rectangle){1080, 400, 200, 65}, 10, 10, PINK);
+                    if(register_name)
+                    DrawTextEx(res.vocaloid, "Do you want to register your name again?", (Vector2) {(float)(1600 - MeasureText("Do you want to register your name again?", 70))/2,140.0}, 70, 2, WHITE);
+                    else
+                    DrawTextEx(res.vocaloid, "Do you want to register your name?", (Vector2) {(float)(1600 - MeasureText("Do you want to register your name?", 70))/2,140.0}, 70, 2, WHITE);
+                    DrawTextEx(res.vocaloid, "Yes", (Vector2) {(float)(400 - MeasureText("Yes", 65)/2), 400}, 65, 2, WHITE);
+                    DrawTextEx(res.vocaloid, "No", (Vector2) {(float)(1180 - MeasureText("No", 65)/2), 400}, 65, 2, WHITE);
+                EndDrawing();
+            }
+            if(register_name){
+                name_selection(temp_name, MAX_NAME_SIZE, res);
+                create_record(&user, temp_name);
+            }
+            if(selected_map){
+                game_while(map, &res, &pacmiku, ghost_entity, &obj, data, user, map_path);
+            }
+                else{
+                load_map("maps/mapa1.txt", &map);
+                game_while(map, &res, &pacmiku, ghost_entity, &obj, data, user, map_path);
+>>>>>>> Stashed changes
             }
         }
     }
@@ -58,10 +97,10 @@ int main(void){
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
             if(selected_map == true){
                 unload_map(&map);
-                directory_manager(&map);
+                directory_manager(&map, map_path);
             }
             else {
-                directory_manager(&map);
+                directory_manager(&map, map_path);
                 selected_map = true;
             }
         }

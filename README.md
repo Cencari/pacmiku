@@ -3,6 +3,10 @@
 
   ![](https://i.pinimg.com/736x/c0/34/68/c0346825af6a3c75453e5b79471c8607.jpg)
 
+* Como compilar e rodar o jogo
+	* Use o comando make no terminal na pasta pacmiku
+	* Será criado um out chamado pacmiku
+	* Execute ./pacmiku
 Este projeto é uma reimplementação do clássico jogo Pacman desenvolvido em C utilizando a biblioteca raylib. Ele foi criado como trabalho final para a disciplina de Programação de Computadores 2 na UFRJ. O tema central é um Vocaloid, com foco na personagem Hatsune Miku.  
   
 ## Funções implementadas:  

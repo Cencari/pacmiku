@@ -2,6 +2,7 @@
 #include "load_map.h"
 #include <raylib.h>
 #include <stdio.h>
+#include <ctype.h>
 #include "error_codes.h"
 #include "defines.h"
 
@@ -15,8 +16,16 @@ static void draw_menu_pause(unsigned char selected, Rectangle* menu_button, reso
 static void draw_game(pacman* pacmiku, map_objects* obj, resources* res, char* map, unsigned int score, ghost* ghost_entity, float power_time);
 static bool check_collision(Vector2 p1, Vector2 p2);
 static void check_portal(Vector2* position, char* map);
+<<<<<<< Updated upstream
 
 int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
+=======
+static void handle_ghost_collision(pacman* pacmiku, ghost* ghost_entity, float power_time, bool* game_over);
+static int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, SAVE* data, RECORD* user, char* map_path);        //função em que roda o jogo pacman
+static int check_next_map(char *map_path);
+
+static int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, SAVE* data, RECORD* user, char* map_path){
+>>>>>>> Stashed changes
     pacmiku->key = 0;                               //buffer que guarda a tecla do usuario
     pacmiku->hit_wall = true;                       //booleano que sinaliza se o pacman bateu em uma parede
     pacmiku->is_dead = false;
@@ -42,6 +51,7 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         if (time_accumulator >= MOVE_INTERVAL && !pacmiku->is_dead)
         {
             if(pacmiku->hit_wall == false && !game_over) { user_key(pacmiku, map); }
+<<<<<<< Updated upstream
             for (int i = 0; i < 4; i++) {
                 if (check_collision(pacmiku->position, ghost_entity[i].position)) {
                         if (power_time > 0) {
@@ -62,6 +72,10 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
                 }
             }
             check_portal(&pacmiku->position, map);
+=======
+                handle_ghost_collision(pacmiku, ghost_entity, power_time, &game_over);
+                check_portal(&pacmiku->position, map);
+>>>>>>> Stashed changes
             if (power_time > 0.0f) {
                 power_time -= MOVE_INTERVAL; 
                 if (power_time < 0.0f)
@@ -81,13 +95,50 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
             switch (menu_pause(map, res, pacmiku, ghost_entity, obj, score))
             {
             case 0:
-                return 1;
+                pacmiku->score = 0;
+                pacmiku->lives = 3;
+                pacmiku->is_dead = false;
+                pacmiku->key = 0;
+                pacmiku->hit_wall = true;
+                game_over = false;
+                total_pellets = 0;
+                time_accumulator = 0.0f;
+                power_time = 0.0f;
+                
+                unload_map(&map);
+                load_map(map_path, &map);
+                
+                if(count_pellets(map, &total_pellets) == EFILEFORM){
+                    return EFILEFORM;
+                }
+                if(find_ini_pos(map, pacmiku, ghost_entity) == EFILEFORM){
+                    return EFILEFORM;
+                }
+                
+                for(int i = 0; i < 4; i++){
+                    ghost_entity[i].key = 0;
+                }
                 break;
             case 1:
+                game_over = false;
+                time_accumulator = 0.0f;
+                power_time = 0.0f;
+                pacmiku->position = pacmiku->ini_pos;
+                pacmiku->key = 0;
+                pacmiku->hit_wall = true;
+                for(int i = 0; i < 4; i++){
+                    ghost_entity[i].position = ghost_entity[i].ini_pos;
+                    ghost_entity[i].key = 0;
+                }
                 break;
             case 2:
                 break;
             case 3:
+<<<<<<< Updated upstream
+=======
+                close_game(pacmiku, obj, ghost_entity);
+                return 1;
+>>>>>>> Stashed changes
                 break;
             case 4:
                 break;
@@ -120,14 +171,50 @@ int game(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_ob
         }
         
         if (game_over) {
-            if (IsKeyPressed(KEY_ENTER))
-                return 1; //retorna para o menu inicial
+            if (IsKeyPressed(KEY_ENTER)){
+                if(user != NULL){
+                    user->plays_count += 1;
+                    user->wins_count += 1;
+                }
+                if(check_next_map(map_path)){
+                    return 0;
+                }
+            }
         }
     }
     close_game(pacmiku, obj, ghost_entity);
     return 0;
 }
 
+<<<<<<< Updated upstream
+=======
+static void handle_ghost_collision(pacman* pacmiku, ghost* ghost_entity, float power_time, bool* game_over){
+    for (int i = 0; i < 4; i++) {
+        if (check_collision(pacmiku->position, ghost_entity[i].position)){
+            if(power_time > 0){
+                pacmiku->score += 100;
+                ghost_entity[i].position = ghost_entity[i].ini_pos;
+            }
+            else if(pacmiku->lives > 0){
+                pacmiku->lives--;
+                if (pacmiku->score >= 200)
+                    pacmiku->score -=200;
+                else
+                    pacmiku->score = 0;
+                pacmiku->position = pacmiku->ini_pos;
+                pacmiku->key = 0;
+                for(int j = 0; j <4; j++)
+                    ghost_entity[j].position = ghost_entity[j].ini_pos;
+                pacmiku->is_dead = true;
+            }
+            if (pacmiku->lives == 0)
+                *game_over = true;
+            break;
+        }
+    }
+}
+
+>>>>>>> Stashed changes
 void loadsprites(map_objects* obj){
     //caso dê erro o programa continua mas o sprite virá vazio
     obj->pellet = LoadTexture("sprites/ball.png");
@@ -228,13 +315,21 @@ void close_game(pacman* p, map_objects* obj, ghost* g){
     exit(1);
 }
 
+<<<<<<< Updated upstream
 void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj){
     int num = 0;
     while (num == 0)
     {
         num = game(map, res, pacmiku, ghost_entity, obj);
+=======
+void game_while(char* map, resources* res, pacman* pacmiku, ghost* ghost_entity, map_objects* obj, SAVE* data, RECORD* user, char* map_path){
+    int num = 0;
+    while (num == 0)
+    {
+        num = game(map, res, pacmiku, ghost_entity, obj, data, user, map_path);
+>>>>>>> Stashed changes
         unload_map(&map);
-        load_map("mapas/mapa1.txt",&map);
+        load_map(map_path,&map);
     }
     if(num == EFILEFORM){
         //to do
@@ -256,21 +351,57 @@ static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_e
         if(CheckCollisionPointRec(GetMousePosition(), menu_button[0])){
             selected = 0;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+<<<<<<< Updated upstream
+=======
+                if(user != NULL){
+                    user->current_score = 0;
+                    user->life_count = 3;
+                }
+                pacmiku->score = 0;
+                pacmiku->lives = 3;
+                pacmiku->is_dead = false;
+>>>>>>> Stashed changes
                 return 0;
             }
         }
         else if(CheckCollisionPointRec(GetMousePosition(), menu_button[1])){
             selected = 1;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+<<<<<<< Updated upstream
                 SAVE* save_data;
                 load_save_game(save_file, &save_data);
                 //to do
                 return 1;
+=======
+                if(user == NULL){
+                    return 0;
+                }
+                bool check_name = 0;
+                name_exist(data->list->head,user->player_name, &check_name);
+                if(check_name){
+                    retrive_data(data, user->player_name, user);
+                    pacmiku->score = user->current_score;
+                    pacmiku->lives = user->life_count;
+                    pacmiku->is_dead = false;
+                    return 1;
+                }
+                else{
+                    while(!WindowShouldClose() && GetKeyPressed() != KEY_TAB){
+                        BeginDrawing();
+                        DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0,0,0,10});
+                        DrawRectangleRounded((Rectangle){(float)(WINDOW_WIDTH - MeasureText("You didn't save yet dummie", 56))/2 - 100, 360, 800, 100}, 10, 10, BLUE);
+                        DrawTextEx(res->vocaloid, "You didn't save yet dummie", (Vector2) {(float)(WINDOW_WIDTH - MeasureText("You didn't save yet dummie", 56))/2, 380}, 56, 2, HATSUNE_PINK);
+                        EndDrawing();
+                    }
+                }
+                return 4;
+>>>>>>> Stashed changes
             }
         }
         else if(CheckCollisionPointRec(GetMousePosition(), menu_button[2])){
             selected = 2;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+<<<<<<< Updated upstream
                 /*
                 RECORD game_data;
                 game_data.life_count = pacmiku->lives;
@@ -280,13 +411,23 @@ static int menu_pause(char* map, resources* res, pacman* pacmiku, ghost* ghost_e
                 unload_save_game(save_file, &save_data);
                 */
                 //to do
+=======
+                if(user != NULL){
+                    user->life_count = pacmiku->lives;
+                    if(user->max_score < pacmiku->score) { user->max_score = pacmiku->score;}
+                    user->current_score = pacmiku->score;
+                    user->plays_count;
+                    user->wins_count;
+                    update_save(save_file, data, *user);
+                }
+>>>>>>> Stashed changes
             }
         }
         else if(CheckCollisionPointRec(GetMousePosition(), menu_button[3])){
             selected = 3;
             if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || GetKeyPressed() == KEY_Q){
                 unload_map(&map);
-                close_game(pacmiku, obj, ghost_entity);
+                return 3;
             }
             //to do
         }
@@ -374,4 +515,33 @@ void check_portal(Vector2* position, char* map) {
             }
         }
     }
+}
+
+static int check_next_map(char *map_path) {
+    char temp_path[256];
+    strncpy(temp_path, map_path, sizeof(temp_path) - 1);
+    temp_path[sizeof(temp_path) - 1] = '\0';
+    char *dot = strrchr(temp_path, '.');
+    if (dot != NULL) {
+        *dot = '\0';
+    }
+    int len = (int) strlen(temp_path);
+    int num_start = len - 1;
+    while (num_start >= 0 && isdigit(temp_path[num_start])) {
+        num_start--;
+    }
+    num_start++;
+    if (num_start >= len) {
+        return 0;
+    }
+    int current_num = atoi(&temp_path[num_start]);
+    int next_num = current_num + 1;
+    temp_path[num_start] = '\0';
+    char new_path[256];
+    snprintf(new_path, sizeof(new_path), "%s%d.txt", temp_path, next_num);
+    if (FileExists(new_path)) {
+        strncpy(map_path, new_path, 256);
+        return 1;
+    }
+    return 0;
 }

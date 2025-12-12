@@ -24,6 +24,8 @@ struct record_data
     int mean_score;
 
     unsigned char life_count;
+
+    unsigned int last_map;
 };
 
 struct record_node

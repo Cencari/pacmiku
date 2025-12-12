@@ -137,7 +137,7 @@ int check_filename(const char *restrict filename)
     return 0;
 }
 
-int directory_manager(char** map_buffer_ptr){ 
+int directory_manager(char** map_buffer_ptr, char* map_path){ 
     char directory[MAX_FILEPATH_SIZE] = { 0 };
     strcpy(directory, GetWorkingDirectory());
     
@@ -205,6 +205,7 @@ int directory_manager(char** map_buffer_ptr){
                             if(!check_filename(fullPath)){
 
                                 int result = load_map(fullPath, map_buffer_ptr);
+                                strcpy(map_path, fullPath);
                                 UnloadDirectoryFiles(files); 
                                 return result;
                             }
