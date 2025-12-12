@@ -26,8 +26,8 @@ static void draw_scores(resources res, SCORE_RANK_ELEM* gamers){
         }
         else{
             for(int i = 0; gamers[i].score != -1 && i < 10; i++){
-                DrawTextEx(res.vocaloid, gamers[i].name, (Vector2){20, (float) (40*i)}, 20, 2, WHITE);
-                DrawTextEx(res.vocaloid, TextFormat("%d", gamers[i].score), (Vector2){100, (float) (40*i)}, 56, 2, WHITE);
+                DrawTextEx(res.vocaloid, gamers[i].name, (Vector2){200, (float) (200 + 30*i)}, 40, 2, WHITE);
+                DrawTextEx(res.vocaloid, TextFormat("%d", gamers[i].score), (Vector2){500, (float) (200 + 30*i)}, 40, 2, WHITE);
             }
         }
             EndDrawing();

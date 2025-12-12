@@ -127,31 +127,39 @@ int main(void){
 }
 
 void name_selection(char* name_buffer, int max_size, resources res){
+    name_buffer[0] = '\0'; 
+
     while(!WindowShouldClose()){
-        int char_pressed = GetCharPressed();
-        while (char_pressed > 0) {
-            if ((char_pressed >= 32) && (char_pressed <= 125) && ((int)strlen(name_buffer) < max_size - 1)) {
-                name_buffer[strlen(name_buffer)] = (char)char_pressed;
+        int key = GetCharPressed();
+        while (key > 0) {
+            if ((key >= 32) && (key <= 125) && ((int)strlen(name_buffer) < max_size - 1)) {
+                name_buffer[strlen(name_buffer)] = (char)key;
                 name_buffer[strlen(name_buffer) + 1] = '\0';
             }
-            char_pressed = GetCharPressed();
+            key = GetCharPressed();
         }
 
         if (IsKeyPressed(KEY_BACKSPACE)) {
-            if (strlen(name_buffer) > 0) name_buffer[strlen(name_buffer) - 1] = '\0';
+            if (strlen(name_buffer) > 0) {
+                name_buffer[strlen(name_buffer) - 1] = '\0';
+            }
         }
 
         if (IsKeyPressed(KEY_ENTER)) {
-            break;
+            if(strlen(name_buffer) > 0) break; 
         }
-
         BeginDrawing();
             ClearBackground(BLACK);
-            DrawRectangleRounded((Rectangle){(WINDOW_WIDTH - 600)/2, 380, 600, 200}, 0.1f, 10, PINK);
-            Vector2 titleSize = MeasureTextEx(res.vocaloid, "Digite o seu nome", 42, 2);
-            DrawTextEx(res.vocaloid, "Digite o seu nome", (Vector2) {(WINDOW_WIDTH - titleSize.x)/2, 400}, 42, 2, WHITE);
+            DrawRectangleRounded((Rectangle){(WINDOW_WIDTH - 600)/2, 380, 600, 200}, (float) 0.1, 10, PINK);
+            const char* title = "Digite o seu nome";
+            Vector2 titleSize = MeasureTextEx(res.vocaloid, title, 42, 2);
+            DrawTextEx(res.vocaloid, title, (Vector2) {(WINDOW_WIDTH - titleSize.x)/2, 400}, 42, 2, WHITE);
             Vector2 nameSize = MeasureTextEx(res.vocaloid, name_buffer, 40, 2);
             DrawTextEx(res.vocaloid, name_buffer, (Vector2) {(WINDOW_WIDTH - nameSize.x)/2, 480}, 40, 2, WHITE);
+            DrawText(TextFormat("%d/%d", strlen(name_buffer), max_size - 1), 
+                     (WINDOW_WIDTH + 600)/2 - 60, 550, 20, DARKGRAY);
+
         EndDrawing();
     }
 }
+

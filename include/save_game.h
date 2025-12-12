@@ -10,7 +10,7 @@
 #include "error_codes.h"
 
 //Macros
-#define MAX_NAME_SIZE 64
+#define MAX_NAME_SIZE 10
 
 //Tipos de Dados compostos
 struct record_data
