@@ -57,11 +57,11 @@ int main(void){
             pacmiku.is_dead = false;
             pacmiku.key = 0;
             if(selected_map){
-                game_while(map, &res, &pacmiku, ghost_entity, &obj, data, user);
+                game_while(map, &res, &pacmiku, ghost_entity, &obj, user, data);
             }
                 else{
                 load_map("maps/mapa1.txt", &map);
-                game_while(map, &res, &pacmiku, ghost_entity, &obj, data, user);
+                game_while(map, &res, &pacmiku, ghost_entity, &obj, user, data);
             }
         }
     }
