@@ -37,10 +37,16 @@ Abaixo, detalhamos as contribuições e funcionalidades que já estão prontas n
 		* EFILEFORM (144): Código de erro customizado para identificar formatação inválida dentro do arquivo de mapa.  
 * Movimentação dos Ghosts:
 	* Documentação: Commit d2b57ae  
-		* Funcoes implementadas:  
-			* decision(raw_actual_x, raw_actual_y, map, last_move, next_move)
-		* Macros implementadas:  
-			* RIGHT (0), DOWN (1), LEFT (2), UP (3): Constantes para as direções do movimento.
+	* Funcoes implementadas:  
+		* decision(raw_actual_x, raw_actual_y, map, last_move, next_move)
+	* Macros implementadas:  
+		* RIGHT (0), DOWN (1), LEFT (2), UP (3): Constantes para as direções do movimento.
+* Melhores pontuacoes:  
+  	* Documentação: Commit e72b759  
+  	* Funcoes implementadas:
+		* int get_best_scores(save_data, rank_list, number_of_elements);  
+	* Estruturas implementadas:  
+		* SCORE_RANK_ELEM: Agrupamento de nome e pontuacao do jogador, get_best_scores preenche um vetor desses elementos.  
 ### Cláudio:  
   
 * Movimentação e desenho do pacman
